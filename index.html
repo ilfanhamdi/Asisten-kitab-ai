@@ -23,13 +23,17 @@
     html.no-tw #chatHistoryList, html.no-tw #chatContainer { overflow-y: auto; }
     html.no-tw #moreDropdown { position: absolute; right: 0; top: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; width: 190px; z-index: 60; }
     html.no-tw #moreDropdown button, html.no-tw header button, html.no-tw .quick-mode-btn { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; margin: 2px; }
-    html.no-tw #settingsModal { position: fixed; inset: 0; z-index: 70; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 12px; }
-    html.no-tw #settingsModal.hidden { display: none; }
-    html.no-tw #settingsModal > div { background: #fff; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 16px; }
-    html.no-tw #settingsModal input, html.no-tw #settingsModal select, html.no-tw #promptInput { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal) { position: fixed; inset: 0; z-index: 70; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal).hidden { display: none; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal) > div { background: #fff; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 16px; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal) input, html.no-tw :is(#settingsModal,#skillModal,#mcpModal) select, html.no-tw #promptInput { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
     html.no-tw #btnSendMain, html.no-tw #btnSaveSettings { background: #047857; color: #fff; }
-    #settingsModal { z-index: 70 !important; } #moreDropdown { z-index: 60 !important; }
+    :is(#settingsModal,#skillModal,#mcpModal) { z-index: 70 !important; } #moreDropdown { z-index: 60 !important; }
     #quickModesBar { touch-action: pan-x; }
+    #skillPopup { max-height: 176px; overflow-y: auto; background: #fff; border: 1px solid #6ee7b7; border-radius: 12px; }
+    .skill-pick { display: block; width: 100%; text-align: left; padding: 9px 12px; }
+    html.no-tw #skillModal button, html.no-tw #btnSkillChip, html.no-tw #btnMcpChip, html.no-tw #mcpModal button { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; margin: 2px; }
+    html.no-tw #mcpModal input, html.no-tw #skillText { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -229,6 +233,8 @@
 
         <!-- Tombol Kanan: Pengaturan API & Menu Titik Tiga -->
         <div class="flex items-center gap-1.5 shrink-0 relative">
+          <button type="button" id="btnOpenMcp" class="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Sambungan MCP">🔌</button>
+          <button type="button" id="btnOpenSkills" class="flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">🧩<span class="hidden sm:inline"> Skill</span></button>
           <button type="button" id="btnOpenSettings" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
             <span>⚙️ API Key</span>
             <span id="keyCountBadge" class="bg-emerald-700 text-white font-bold px-1.5 py-0.2 rounded-full text-[10px]">0</span>
@@ -331,6 +337,9 @@
             <button type="button" id="btnRemoveImage" class="w-5 h-5 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center hover:bg-rose-600">×</button>
           </div>
 
+          <div class="flex flex-wrap gap-2"><button type="button" id="btnSkillChip" class="hidden inline-flex items-center gap-1 bg-emerald-50 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full text-xs font-semibold">🧩 <span id="skillChipName"></span></button>
+          <button type="button" id="btnMcpChip" class="hidden inline-flex items-center gap-1 bg-sky-50 border border-sky-300 text-sky-900 px-2.5 py-1 rounded-full text-xs font-semibold"></button></div>
+          <div id="skillPopup" class="hidden shadow-md"></div>
           <!-- Kotak Input Utama -->
           <div class="bg-slate-50 border border-slate-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-2xl p-2 transition">
             <textarea id="promptInput" dir="auto" rows="2"
@@ -381,6 +390,9 @@
             </button>
             <button type="button" class="chip-btn quick-mode-btn bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-900 border border-indigo-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="balaghah_syarah">
               💡 Maksud & Syarah
+            </button>
+            <button type="button" class="chip-btn quick-mode-btn bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="cari_rujukan">
+              🔎 Cari Rujukan
             </button>
           </div>
 
@@ -459,6 +471,61 @@
     </div>
   </div>
 
+  <!-- MODAL SKILL -->
+  <div id="skillModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-indigo-800 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-base">🧩 Skill Gaya Penulisan</h3>
+          <p class="text-xs text-indigo-200">Skill teratas = default. Ketik / di kotak chat untuk memilih.</p>
+        </div>
+        <button type="button" id="btnCloseSkill" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+        <div id="skillList" class="space-y-1.5"></div>
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <div class="font-bold text-slate-700" id="skillFormTitle">Tambah Skill Baru</div>
+          <input type="text" id="skillName" placeholder="Nama skill, mis. Gaya I'rab Pondok" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-indigo-600" />
+          <textarea id="skillText" rows="8" placeholder="Tulis/tempel aturan gaya di sini, atau impor dari file di bawah..." class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-indigo-600"></textarea>
+          <label class="cursor-pointer inline-block bg-indigo-50 border border-indigo-300 text-indigo-900 px-3 py-2 rounded-lg font-semibold">
+            📎 Impor Foto / PDF / MD
+            <input type="file" id="skillFile" accept="image/*,.pdf,application/pdf,.md,.txt,text/markdown,text/plain" multiple class="hidden" />
+          </label>
+          <div id="skillStatus" class="text-slate-600"></div>
+          <div class="flex gap-2">
+            <button type="button" id="btnSaveSkill" class="px-4 py-2 bg-indigo-700 text-white rounded-lg font-semibold">Simpan Skill</button>
+            <button type="button" id="btnCancelSkill" class="px-3 py-2 text-slate-600 rounded-lg font-semibold">Kosongkan Form</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MCP -->
+  <div id="mcpModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-sky-800 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-base">🔌 Sambungan MCP (Kitab Rujukan)</h3>
+          <p class="text-xs text-sky-200">Hubungkan ke server MCP kitab, mis. Syamilah/Turath.</p>
+        </div>
+        <button type="button" id="btnCloseMcp" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+        <div id="mcpList" class="space-y-1.5"></div>
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <div class="font-bold text-slate-700">Tambah Server MCP</div>
+          <input type="text" id="mcpName" placeholder="Nama, mis. Syamilah" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <input type="url" id="mcpUrl" placeholder="https://.../mcp" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <input type="password" id="mcpToken" placeholder="Token / API key (opsional)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <div id="mcpStatus" class="text-slate-600"></div>
+          <button type="button" id="btnAddMcp" class="px-4 py-2 bg-sky-700 text-white rounded-lg font-semibold">Tes &amp; Simpan</button>
+          <div class="text-slate-500">Hanya server MCP jenis HTTP (https) yang mengizinkan akses dari browser (CORS) yang bisa dipakai.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- JAVASCRIPT UTAMA (TERSTRUKTUR & ANTI-MACET) -->
   <script>
     (function() {
@@ -503,6 +570,8 @@
       let dirLabels = ["Rata: Auto", "Rata: Kiri", "Rata: Kanan"];
       let currentDirIdx = 0;
       let isProcessing = false;
+      let skills = [], editingSkillId = null;
+      let mcpServers = [], mcpToolMap = {}, mcpDecls = [];
 
       // Elemen DOM
       const el = {
@@ -560,7 +629,7 @@
 
       // Inisialisasi
       function init() {
-        const steps = [bindEvents, loadSettings, loadStats, loadChats];
+        const steps = [bindEvents, loadSettings, loadStats, loadChats, loadSkills, loadMcp];
         steps.forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
       }
 
@@ -631,6 +700,8 @@
         document.getElementById("btnBackup").addEventListener("click", backupData);
         document.getElementById("btnRestore").addEventListener("click", () => document.getElementById("restoreFile").click());
         document.getElementById("restoreFile").addEventListener("change", restoreData);
+        bindSkillEvents();
+        bindMcpEvents();
 
         // Input & Tombol Kirim
         el.btnSendMain.addEventListener("click", () => handleSend("free_chat"));
@@ -704,6 +775,8 @@
         const data = {
           app: "kitab-kuning-ai", version: 1, savedAt: new Date().toISOString(),
           keys: J("kitab_api_keys", ["","","","",""]),
+          skills: J("kitab_skills", []),
+          mcp: J("kitab_mcp", []),
           model: S.get("kitab_model") || "gemini-3.5-flash-lite",
           chats: J("kitab_chat_sessions", []).map(c => ({ ...c, messages: (c.messages || []).map(m => ({ ...m, imageBase64: null, imageDataUrl: null })) }))
         };
@@ -727,7 +800,9 @@
             S.set("kitab_api_keys", JSON.stringify(d.keys.slice(0, 5)));
             if (d.model) S.set("kitab_model", d.model);
             S.set("kitab_chat_sessions", JSON.stringify(d.chats));
-            loadSettings(); loadChats();
+            if (Array.isArray(d.skills)) S.set("kitab_skills", JSON.stringify(d.skills));
+            if (Array.isArray(d.mcp)) S.set("kitab_mcp", JSON.stringify(d.mcp));
+            loadSettings(); loadChats(); loadSkills(); loadMcp();
             alert("Data berhasil dipulihkan: " + d.chats.length + " percakapan.");
           } catch (err) {
             alert("File cadangan tidak valid.");
@@ -735,6 +810,254 @@
           e.target.value = "";
         };
         reader.readAsText(file);
+      }
+
+      // ===== MCP =====
+      const mcpOn = () => S.get("kitab_mcp_on") !== "0";
+      function loadMcp() { mcpServers = J("kitab_mcp", []); renderMcpList(); renderMcpChip(); }
+      function saveMcp() {
+        S.set("kitab_mcp", JSON.stringify(mcpServers.map(x => ({ id: x.id, name: x.name, url: x.url, token: x.token, enabled: x.enabled, tools: x.tools }))));
+        renderMcpList(); renderMcpChip();
+      }
+      function renderMcpChip() {
+        const b = $("btnMcpChip");
+        b.classList.toggle("hidden", mcpServers.length === 0);
+        b.textContent = "🔌 Rujukan: " + (mcpOn() ? "ON" : "OFF");
+      }
+      function renderMcpList() {
+        $("mcpList").innerHTML = mcpServers.length === 0 ? '<div class="text-slate-500">Belum ada server MCP.</div>'
+          : mcpServers.map(x => `<div class="border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0"><div class="font-semibold text-slate-700 truncate">${x.enabled ? "🟢" : "⚪"} ${escapeHtml(x.name)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(x.url)} • ${(x.tools || []).length} tool</div></div>
+              <span class="shrink-0"><button type="button" class="mc-tog px-1.5" data-id="${x.id}" title="Aktif/nonaktif">⏯️</button><button type="button" class="mc-ref px-1.5" data-id="${x.id}" title="Muat ulang tool">🔄</button><button type="button" class="mc-del px-1.5" data-id="${x.id}" title="Hapus">🗑️</button></span></div>`).join("");
+      }
+      async function mcpRpc(srv, method, params, isNotif) {
+        const h = { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" };
+        if (srv.token) h.Authorization = "Bearer " + srv.token;
+        if (srv.sid) h["Mcp-Session-Id"] = srv.sid;
+        const body = { jsonrpc: "2.0", method, params };
+        if (!isNotif) body.id = Date.now() + Math.floor(Math.random() * 1000);
+        let r;
+        try { r = await fetch(srv.url, { method: "POST", headers: h, body: JSON.stringify(body) }); }
+        catch (e) { throw new Error("Gagal terhubung. URL salah, atau server tidak mengizinkan akses dari browser (CORS)."); }
+        const sid = r.headers.get("Mcp-Session-Id"); if (sid) srv.sid = sid;
+        if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 || r.status === 403 ? " (token/izin ditolak)" : ""));
+        if (isNotif) return null;
+        const raw = await r.text(); let msg = null;
+        if ((r.headers.get("content-type") || "").includes("event-stream")) {
+          raw.split("\n").forEach(line => { if (line.startsWith("data:")) { try { const o = JSON.parse(line.slice(5)); if (o.id === body.id || o.result || o.error) msg = o; } catch (e) {} } });
+        } else { try { msg = JSON.parse(raw); } catch (e) {} }
+        if (!msg) throw new Error("Respons MCP tidak dikenali.");
+        if (msg.error) throw new Error(msg.error.message || "Error MCP");
+        return msg.result;
+      }
+      async function mcpConnect(srv) {
+        srv.sid = null;
+        await mcpRpc(srv, "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "kitab-kuning-ai", version: "1.0" } });
+        try { await mcpRpc(srv, "notifications/initialized", {}, true); } catch (e) {}
+        const res = await mcpRpc(srv, "tools/list", {});
+        srv.tools = (res.tools || []).map(t => ({ name: t.name, description: t.description || "", inputSchema: t.inputSchema || {} }));
+        srv._ready = true;
+      }
+      function cleanSchema(sc) {
+        if (!sc || typeof sc !== "object") return { type: "string" };
+        const t = Array.isArray(sc.type) ? sc.type.find(x => x !== "null") : sc.type;
+        const o = { type: t || "string" };
+        if (sc.description) o.description = String(sc.description).slice(0, 300);
+        if (Array.isArray(sc.enum)) o.enum = sc.enum.map(String);
+        if (o.type === "object") {
+          o.properties = {};
+          for (const k in (sc.properties || {})) o.properties[k] = cleanSchema(sc.properties[k]);
+          if (Array.isArray(sc.required)) o.required = sc.required.filter(r => o.properties[r]);
+          if (!Object.keys(o.properties).length) { delete o.properties; delete o.required; }
+        }
+        if (o.type === "array") o.items = cleanSchema(sc.items);
+        return o;
+      }
+      function buildMcpDecls() {
+        mcpToolMap = {}; const decls = [];
+        if (!mcpOn()) return decls;
+        mcpServers.forEach((srv, si) => {
+          if (!srv.enabled) return;
+          (srv.tools || []).forEach(t => {
+            if (decls.length >= 60) return;
+            const fname = ("m" + (si + 1) + "_" + t.name.replace(/[^a-zA-Z0-9_]/g, "_")).slice(0, 63);
+            mcpToolMap[fname] = { srvId: srv.id, tool: t.name };
+            const d = { name: fname, description: `[${srv.name}] ${t.description}`.slice(0, 500) };
+            const sc = cleanSchema(t.inputSchema);
+            if (sc.properties) d.parameters = sc;
+            decls.push(d);
+          });
+        });
+        return decls;
+      }
+      async function runMcpTool(fname, args) {
+        const m = mcpToolMap[fname]; if (!m) return { text: "Tool tidak dikenal.", isError: true };
+        const srv = mcpServers.find(x => x.id === m.srvId);
+        const call = async () => { if (!srv._ready) await mcpConnect(srv); return mcpRpc(srv, "tools/call", { name: m.tool, arguments: args || {} }); };
+        let res; try { res = await call(); } catch (e) { srv._ready = false; res = await call(); }
+        const text = (res.content || []).map(c => c.type === "text" ? c.text : (c.uri || "")).filter(Boolean).join("\n") || JSON.stringify(res.structuredContent || {});
+        return { text, isError: !!res.isError };
+      }
+      function bindMcpEvents() {
+        const open = () => { renderMcpList(); $("mcpModal").classList.remove("hidden"); };
+        $("btnOpenMcp").addEventListener("click", open);
+        $("btnCloseMcp").addEventListener("click", () => $("mcpModal").classList.add("hidden"));
+        $("btnMcpChip").addEventListener("click", () => { S.set("kitab_mcp_on", mcpOn() ? "0" : "1"); renderMcpChip(); });
+        $("btnAddMcp").addEventListener("click", async () => {
+          const url = $("mcpUrl").value.trim(), st = $("mcpStatus");
+          if (!/^https?:\/\//i.test(url)) { st.textContent = "❌ URL harus diawali https://"; return; }
+          const srv = { id: "mcp_" + Date.now(), name: $("mcpName").value.trim() || ("MCP " + (mcpServers.length + 1)), url, token: $("mcpToken").value.trim(), enabled: true, tools: [] };
+          st.textContent = "⏳ Menghubungkan...";
+          try {
+            await mcpConnect(srv);
+            if (!srv.tools.length) throw new Error("Terhubung, tapi server tidak punya tool.");
+            mcpServers.push(srv); saveMcp();
+            $("mcpName").value = ""; $("mcpUrl").value = ""; $("mcpToken").value = "";
+            st.textContent = "✅ Tersambung, " + srv.tools.length + " tool: " + srv.tools.slice(0, 6).map(t => t.name).join(", ");
+          } catch (err) { st.textContent = "❌ " + err.message; }
+        });
+        $("mcpList").addEventListener("click", async (e) => {
+          const b = e.target.closest("button"); if (!b) return;
+          const id = b.getAttribute("data-id"), srv = mcpServers.find(x => x.id === id); if (!srv) return;
+          if (b.classList.contains("mc-del")) { if (confirm("Hapus server MCP ini?")) { mcpServers = mcpServers.filter(x => x.id !== id); saveMcp(); } }
+          else if (b.classList.contains("mc-tog")) { srv.enabled = !srv.enabled; saveMcp(); }
+          else if (b.classList.contains("mc-ref")) {
+            $("mcpStatus").textContent = "⏳ Memuat ulang...";
+            try { await mcpConnect(srv); saveMcp(); $("mcpStatus").textContent = "✅ " + srv.tools.length + " tool dimuat."; }
+            catch (err) { $("mcpStatus").textContent = "❌ " + err.message; }
+          }
+        });
+      }
+
+      // ===== SKILL =====
+      const $ = id => document.getElementById(id);
+      function loadSkills() { skills = J("kitab_skills", []); renderSkillChip(); renderSkillList(); }
+      function saveSkills() { S.set("kitab_skills", JSON.stringify(skills)); renderSkillChip(); renderSkillList(); }
+      function getActiveSkill() { const c = getActiveChat(); return skills.find(k => c && k.id === c.skillId) || skills[0] || null; }
+      function renderSkillChip() {
+        const k = getActiveSkill();
+        $("btnSkillChip").classList.toggle("hidden", !k);
+        if (k) $("skillChipName").textContent = k.name;
+      }
+      function renderSkillList() {
+        const act = getActiveSkill();
+        $("skillList").innerHTML = skills.length === 0
+          ? '<div class="text-slate-500">Belum ada skill. Tambahkan di form bawah.</div>'
+          : skills.map((k, i) => `<div class="flex items-center justify-between gap-2 border border-slate-200 rounded-lg px-3 py-2">
+              <span class="truncate font-semibold text-slate-700">${i === 0 ? "⭐ " : ""}${escapeHtml(k.name)}${act && act.id === k.id ? " ✓" : ""}</span>
+              <span class="shrink-0"><button type="button" class="sk-edit px-1.5" data-id="${k.id}" title="Edit">✏️</button><button type="button" class="sk-first px-1.5" data-id="${k.id}" title="Jadikan default">⬆️</button><button type="button" class="sk-del px-1.5" data-id="${k.id}" title="Hapus">🗑️</button></span></div>`).join("");
+      }
+      function clearSkillForm() {
+        editingSkillId = null; $("skillName").value = ""; $("skillText").value = ""; $("skillStatus").textContent = "";
+        $("skillFormTitle").textContent = "Tambah Skill Baru";
+      }
+      function onPromptSkillTrigger() {
+        const box = $("skillPopup"), m = el.promptInput.value.match(/(?:^|\s)\/(\S*)$/);
+        if (!m) { box.classList.add("hidden"); return; }
+        const q = m[1].toLowerCase(), act = getActiveSkill();
+        const list = skills.filter(k => k.name.toLowerCase().includes(q));
+        box.innerHTML = skills.length === 0 ? '<div class="p-3 text-xs text-slate-500">Belum ada skill. Tekan tombol 🧩 di atas untuk menambah.</div>'
+          : list.length ? list.map(k => `<button type="button" class="skill-pick text-xs border-b border-slate-100 hover:bg-emerald-50" data-id="${k.id}">🧩 ${escapeHtml(k.name)}${act && act.id === k.id ? " ✓" : ""}</button>`).join("")
+          : '<div class="p-3 text-xs text-slate-500">Skill tidak ditemukan.</div>';
+        box.classList.remove("hidden");
+      }
+      function bindSkillEvents() {
+        $("btnOpenSkills").addEventListener("click", () => { renderSkillList(); $("skillModal").classList.remove("hidden"); });
+        $("btnSkillChip").addEventListener("click", () => { renderSkillList(); $("skillModal").classList.remove("hidden"); });
+        $("btnCloseSkill").addEventListener("click", () => $("skillModal").classList.add("hidden"));
+        $("btnCancelSkill").addEventListener("click", clearSkillForm);
+        el.promptInput.addEventListener("input", onPromptSkillTrigger);
+        $("skillPopup").addEventListener("click", (e) => {
+          const b = e.target.closest(".skill-pick"); if (!b) return;
+          const c = getActiveChat(); if (c) { c.skillId = b.getAttribute("data-id"); saveChats(); }
+          el.promptInput.value = el.promptInput.value.replace(/(^|\s)\/\S*$/, "$1").trimStart();
+          autoResizeTextarea(); $("skillPopup").classList.add("hidden"); renderSkillChip(); el.promptInput.focus();
+        });
+        $("btnSaveSkill").addEventListener("click", () => {
+          const text = $("skillText").value.trim();
+          if (!text) { alert("Isi skill masih kosong."); return; }
+          const name = $("skillName").value.trim() || ("Skill " + (skills.length + 1));
+          const ex = skills.find(k => k.id === editingSkillId);
+          if (ex) { ex.name = name; ex.text = text; } else skills.push({ id: "sk_" + Date.now(), name, text });
+          saveSkills(); clearSkillForm();
+        });
+        $("skillList").addEventListener("click", (e) => {
+          const b = e.target.closest("button"); if (!b) return;
+          const id = b.getAttribute("data-id"), k = skills.find(x => x.id === id); if (!k) return;
+          if (b.classList.contains("sk-del")) { if (confirm("Hapus skill ini?")) { skills = skills.filter(x => x.id !== id); saveSkills(); } }
+          else if (b.classList.contains("sk-first")) { skills = [k, ...skills.filter(x => x.id !== id)]; saveSkills(); }
+          else if (b.classList.contains("sk-edit")) { editingSkillId = id; $("skillName").value = k.name; $("skillText").value = k.text; $("skillFormTitle").textContent = "Edit Skill"; }
+        });
+        $("skillFile").addEventListener("change", importSkillFiles);
+      }
+      function readMedia(f, isImg) {
+        return new Promise((ok, no) => {
+          const r = new FileReader();
+          r.onerror = () => no(new Error("Gagal membaca " + f.name));
+          r.onload = () => {
+            if (!isImg) return ok({ mimeType: "application/pdf", data: r.result.split(",")[1] });
+            const im = new Image();
+            im.onload = () => {
+              try {
+                const sc = Math.min(1, 2000 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+                cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+                cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+                ok({ mimeType: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.88).split(",")[1] });
+              } catch (e) { ok({ mimeType: f.type || "image/jpeg", data: r.result.split(",")[1] }); }
+            };
+            im.onerror = () => ok({ mimeType: f.type || "image/jpeg", data: r.result.split(",")[1] });
+            im.src = r.result;
+          };
+          r.readAsDataURL(f);
+        });
+      }
+      async function callGemini(payload) {
+        const keys = J("kitab_api_keys", []).map(k => (k || "").trim()).filter(k => k.length > 10);
+        if (!keys.length) throw new Error("API Key belum diisi.");
+        let model = S.get("kitab_model") || "gemini-3.5-flash-lite";
+        if (!/^gemini-3\.(5-flash-lite|8-flash)$/.test(model)) model = "gemini-3.5-flash-lite";
+        let last = "";
+        for (const k of keys) {
+          try {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            let d = {}; try { d = await r.json(); } catch (e) {}
+            if (r.ok) {
+              const t = (d?.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("\n");
+              addUsageStats(d?.usageMetadata?.totalTokenCount || 0);
+              if (t) return t;
+              last = "Respons kosong dari AI.";
+            } else { last = d?.error?.message || ("HTTP " + r.status); if (r.status === 404) break; }
+          } catch (e) { last = e.message; }
+        }
+        throw new Error(last);
+      }
+      async function importSkillFiles(e) {
+        const files = [...e.target.files]; e.target.value = "";
+        if (!files.length) return;
+        const st = $("skillStatus"), texts = [], media = [];
+        try {
+          st.textContent = "⏳ Membaca file...";
+          for (const f of files) {
+            const n = f.name.toLowerCase();
+            if (f.type.startsWith("image/")) media.push(await readMedia(f, true));
+            else if (f.type === "application/pdf" || n.endsWith(".pdf")) {
+              if (f.size > 15 * 1024 * 1024) throw new Error("PDF terlalu besar (maks 15 MB).");
+              media.push(await readMedia(f, false));
+            } else texts.push(await f.text());
+          }
+          let out = texts.join("\n\n");
+          if (media.length) {
+            st.textContent = "⏳ AI sedang mengubah foto/PDF menjadi skill (10-60 detik)...";
+            const prompt = "File terlampir berisi panduan gaya penulisan untuk analisis kitab kuning (misalnya cara menulis i'rab). Ubah menjadi SKILL berformat Markdown yang dipakai AI sebagai instruksi. Pertahankan PERSIS aturan, istilah, urutan dan judul kolom tabel, serta contoh-contohnya (salin contoh apa adanya dengan teks Arab berharakat). Jangan menambah aturan baru dan jangan menambah komentar. Mulai dengan satu kalimat tujuan skill.";
+            const conv = await callGemini({ contents: [{ role: "user", parts: [{ text: prompt }, ...media.map(m => ({ inlineData: m }))] }], generationConfig: { temperature: 0.1 } });
+            out = out ? out + "\n\n" + conv : conv;
+          }
+          const ta = $("skillText");
+          ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + out;
+          if (!$("skillName").value.trim()) $("skillName").value = files[0].name.replace(/\.[^.]+$/, "");
+          st.textContent = "✅ Selesai. Periksa isi (terutama teks Arab), lalu tekan Simpan Skill.";
+        } catch (err) { st.textContent = "❌ " + err.message; }
       }
 
       // Helper UI
@@ -955,6 +1278,7 @@ ${m.text}`;
         if (!chat) return;
 
         el.currentChatTitle.textContent = chat.title;
+        try { renderSkillChip(); } catch (e) {}
 
         if (chat.messages.length === 0) {
           el.welcomeScreen.classList.remove("hidden");
@@ -1002,6 +1326,7 @@ ${m.text}`;
                     </button>
                   </div>
                   <div class="prose-kitab text-sm sm:text-base text-slate-800">${renderedHtml}</div>
+                  ${msg.sources && msg.sources.length ? `<div class="mt-3 pt-2 border-t border-slate-100 text-xs"><div class="font-bold text-slate-600 mb-1">📚 Sumber rujukan (MCP)</div>${msg.sources.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block truncate text-emerald-700 underline">${escapeHtml(u)}</a>`).join("")}</div>` : ""}
                 </div>
               </div>
             `;
@@ -1144,6 +1469,17 @@ Uraikan maksud hukum atau pesan utama dalam poin-poin jelas untuk bahan mengajar
 ### 3. Analisis Balaghah
 Identifikasi unsur gaya bahasa (Tasybih, Majaz, Kinayah, Qashr, dll) jika ada.`
             };
+          case "cari_rujukan":
+            return {
+              label: "🔎 Cari Rujukan",
+              instruction: `Cari kitab sumber dari ibarat ini memakai tool MCP (WAJIB panggil tool pencarian, jangan menjawab dari ingatan):
+### 1. Teks Ibarat yang Dicari
+Tuliskan teks Arab (hasil baca foto/teks) dengan harakat.
+### 2. Hasil Pencarian Rujukan
+Daftar kandidat dari hasil tool, tiap kandidat: **Nama kitab**, penulis (jika ada), juz/halaman, dan kutipan pendek yang cocok. Sertakan tautan jika tool mengembalikannya.
+### 3. Tingkat Kecocokan
+Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak ditemukan, katakan terus terang dan jangan mengarang rujukan.`
+            };
           default:
             return {
               label: "",
@@ -1155,9 +1491,15 @@ Identifikasi unsur gaya bahasa (Tasybih, Majaz, Kinayah, Qashr, dll) jika ada.`
       // Kirim Pesan & Panggil Gemini API
       async function handleSend(mode) {
         if (isProcessing) return;
+        if (mode === "cari_rujukan" && !(mcpOn() && mcpServers.some(x => x.enabled && (x.tools || []).length))) {
+          alert("Belum ada server MCP aktif. Tambahkan lewat tombol 🔌 dan pastikan label Rujukan: ON.");
+          return;
+        }
 
         const text = el.promptInput.value.trim();
-        if (!text && !pendingImageBase64) {
+        const prevChat = getActiveChat();
+        const followUp = !text && !pendingImageBase64 && mode !== "free_chat" && prevChat && prevChat.messages.length > 0 && editingMessageIndex === null;
+        if (!text && !pendingImageBase64 && !followUp) {
           alert("Silakan ketik pertanyaan, tempel teks Arab, atau pilih foto kitab terlebih dahulu.");
           el.promptInput.focus();
           return;
@@ -1178,7 +1520,8 @@ Identifikasi unsur gaya bahasa (Tasybih, Majaz, Kinayah, Qashr, dll) jika ada.`
         if (!chat) return;
 
         const modeInfo = getModeInstruction(mode);
-        const displayUserText = text || `(Menganalisis foto halaman kitab dengan mode ${modeInfo.label})`;
+        if (followUp) modeInfo.instruction += "\n\nTidak ada teks baru. Terapkan analisis ini pada teks Arab / foto kitab yang sudah dibahas di percakapan sebelumnya (ambil bagian terakhir yang dibahas). Jangan meminta input lagi.";
+        const displayUserText = text || (followUp ? `(Terapkan ${modeInfo.label} pada pembahasan sebelumnya)` : `(Menganalisis foto halaman kitab dengan mode ${modeInfo.label})`);
 
         // Jika sedang dalam mode Edit Prompt, potong riwayat mulai dari indeks pesan yang diedit
         if (editingMessageIndex !== null) {
@@ -1249,9 +1592,11 @@ Aturan Wajib:
 3. Jangan mengarang rujukan kitab jika tidak yakin.
 4. Jawab pertanyaan lanjutan guru secara kontekstual menyambung percakapan sebelumnya.`;
 
+        const sk = getActiveSkill();
+        const skillBlock = sk ? `\n\nSKILL AKTIF: "${sk.name}"\nIkuti panduan gaya penulisan berikut PERSIS (format, urutan kolom tabel, istilah, gaya i'rab) pada setiap analisis tanpa perlu diingatkan lagi. Terapkan bagian yang relevan dengan permintaan; jika bertentangan dengan format bawaan tombol, utamakan panduan skill.\n\n${sk.text}` : "";
         const payload = {
           systemInstruction: {
-            parts: [{ text: systemPrompt }]
+            parts: [{ text: systemPrompt + skillBlock }]
           },
           contents: contentsPayload,
           generationConfig: {
@@ -1262,12 +1607,18 @@ Aturan Wajib:
         let model = S.get("kitab_model") || "gemini-3.5-flash-lite";
         if (!/^gemini-3\.(5-flash-lite|8-flash)$/.test(model)) model = "gemini-3.5-flash-lite";
 
+        mcpDecls = buildMcpDecls();
+        if (mcpDecls.length) {
+          payload.tools = [{ functionDeclarations: mcpDecls }];
+          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (MCP). Saat menganalisis ibarat atau ditanya rujukan, cari teks aslinya dengan tool, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang.";
+        }
         isProcessing = true;
         el.typingIndicator.classList.remove("hidden");
         scrollToBottom();
 
         let success = false;
         let lastError = "";
+        const srcLinks = [], baseContents = payload.contents.slice();
 
         for (let i = 0; i < validKeys.length; i++) {
           const current = validKeys[i];
@@ -1275,6 +1626,7 @@ Aturan Wajib:
 
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${current.key}`;
+            payload.contents = baseContents.slice(); srcLinks.length = 0;
             const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -1296,6 +1648,28 @@ Aturan Wajib:
               }
             }
 
+            let rounds = 0;
+            while (mcpDecls.length && rounds < 5) {
+              const cp = data?.candidates?.[0]?.content;
+              const calls = (cp?.parts || []).filter(p => p.functionCall);
+              if (!calls.length) break;
+              rounds++;
+              payload.contents.push(cp);
+              const resParts = [];
+              for (const p of calls) {
+                el.typingStatusText.textContent = `🔌 Mencari di kitab rujukan (${rounds})...`;
+                let out;
+                try { out = await runMcpTool(p.functionCall.name, p.functionCall.args); } catch (er) { out = { text: "Gagal memanggil tool: " + er.message, isError: true }; }
+                (out.text.match(/https?:\/\/[^\s)\]"'<>,]+/g) || []).forEach(u => { if (!srcLinks.includes(u)) srcLinks.push(u); });
+                const body = out.text.slice(0, 12000);
+                resParts.push({ functionResponse: { name: p.functionCall.name, response: out.isError ? { error: body } : { result: body } } });
+              }
+              payload.contents.push({ role: "user", parts: resParts });
+              const r2 = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+              let d2 = {}; try { d2 = await r2.json(); } catch (e) {}
+              if (!r2.ok) throw new Error(`Kunci #${current.slot}: ` + (d2?.error?.message || "HTTP " + r2.status));
+              data = d2;
+            }
             const parts = data?.candidates?.[0]?.content?.parts || [];
             const replyText = parts.filter(p => p.text && !p.thought).map(p => p.text).join("\n");
             if (!replyText) throw new Error("Respons kosong dari AI. " + (data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || ""));
@@ -1306,7 +1680,8 @@ Aturan Wajib:
             chat.messages.push({
               role: "model",
               text: replyText,
-              usedKeySlot: current.slot
+              usedKeySlot: current.slot,
+              sources: srcLinks.slice(0, 8)
             });
             chat.updatedAt = Date.now();
 
@@ -1342,6 +1717,10 @@ ${lastError}`);
         const rawHtml = toHtml(mdText);
         const temp = document.createElement("div");
         temp.innerHTML = rawHtml;
+        temp.querySelectorAll("a").forEach(a => {
+          if (!/^https?:/i.test(a.getAttribute("href") || "")) a.removeAttribute("href");
+          else { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+        });
         temp.querySelectorAll("p").forEach(p => {
           const txt = p.textContent.trim();
           const arabCount = (txt.match(/[؀-ۿ]/g) || []).length;
