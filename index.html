@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Asisten Kitab Kuning AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    .hidden { display: none !important; }
+    html.no-tw #sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 280px; z-index: 50; background: #022c22; color: #ecfdf5; display: flex; flex-direction: column; overflow: hidden; }
+    html.no-tw #sidebar.-translate-x-full { transform: translateX(-100%); }
+    @media (min-width: 1024px) { html.no-tw #sidebar { position: static; transform: none !important; } html.no-tw #btnOpenSidebar, html.no-tw #btnCloseSidebar { display: none; } }
+    html.no-tw #sidebarBackdrop { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 40; }
+    html.no-tw .flex, html.no-tw header, html.no-tw .flex-col { display: flex; }
+    html.no-tw .flex-col { flex-direction: column; }
+    html.no-tw .flex-1 { flex: 1 1 0%; min-height: 0; min-width: 0; }
+    html.no-tw .h-full { height: 100%; } html.no-tw .w-full { width: 100%; }
+    html.no-tw #chatHistoryList, html.no-tw #chatContainer { overflow-y: auto; }
+    html.no-tw #moreDropdown { position: absolute; right: 0; top: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; width: 190px; z-index: 60; }
+    html.no-tw #moreDropdown button, html.no-tw header button, html.no-tw .quick-mode-btn { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; margin: 2px; }
+    html.no-tw #settingsModal { position: fixed; inset: 0; z-index: 70; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    html.no-tw #settingsModal.hidden { display: none; }
+    html.no-tw #settingsModal > div { background: #fff; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 16px; }
+    html.no-tw #settingsModal input, html.no-tw #settingsModal select, html.no-tw #promptInput { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    html.no-tw #btnSendMain, html.no-tw #btnSaveSettings { background: #047857; color: #fff; }
+    #settingsModal { z-index: 70 !important; } #moreDropdown { z-index: 60 !important; }
+    #quickModesBar { touch-action: pan-x; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow: hidden;
+    }
+    .font-arab {
+      font-family: 'Amiri', serif;
+      line-height: 2.1;
+    }
+    /* Custom scrollbar yang rapi & tetap bisa digeser sentuh di HP */
+    .chip-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.5rem;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .chip-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    /* Styling hasil markdown & tabel i'rab */
+    .prose-kitab {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .prose-kitab table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e2e8f0;
+    }
+    .prose-kitab th {
+      background-color: #065f46;
+      color: white;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 11px;
+      white-space: nowrap;
+    }
+    .prose-kitab td {
+      padding: 9px 11px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .prose-kitab tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .prose-kitab h1, .prose-kitab h2, .prose-kitab h3 {
+      font-weight: 700;
+      color: #064e3b;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      font-size: 1rem;
+    }
+    .prose-kitab p {
+      margin-bottom: 0.65rem;
+      line-height: 1.7;
+    }
+    .prose-kitab ul, .prose-kitab ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.65rem;
+      list-style-type: disc;
+    }
+    .arabic-highlight {
+      font-family: 'Amiri', serif;
+      font-size: 1.45rem;
+      line-height: 2.25;
+      direction: rtl;
+      text-align: right;
+      background: #ecfdf5;
+      border-right: 4px solid #059669;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 8px 0;
+      color: #064e3b;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Jika Tailwind CDN gagal dimuat, aktifkan CSS cadangan
+    window.addEventListener("load", function () { if (typeof window.tailwind === "undefined") document.documentElement.classList.add("no-tw"); });
+    setTimeout(function () { if (typeof window.tailwind === "undefined") document.documentElement.classList.add("no-tw"); }, 1500);
+  </script>
+
+  <div class="flex h-full w-full overflow-hidden relative">
+
+    <!-- BACKDROP SIDEBAR (MOBILE) -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+    <!-- SIDEBAR RIWAYAT & MONITOR KUOTA -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-emerald-950 text-emerald-50 flex flex-col transform -translate-x-full transition-transform duration-200 ease-out lg:static lg:translate-x-0 shrink-0 shadow-2xl lg:shadow-none">
+      
+      <!-- Sidebar Header -->
+      <div class="p-4 border-b border-emerald-900 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-arab text-lg font-bold text-white border border-emerald-400">
+            ق
+          </div>
+          <div>
+            <div class="font-bold text-sm text-white leading-tight">Kitab Kuning AI</div>
+            <div class="text-[11px] text-emerald-300">Asisten Mengajar Pondok</div>
+          </div>
+        </div>
+        <button type="button" id="btnCloseSidebar" class="lg:hidden text-emerald-300 hover:text-white p-1.5 text-xl leading-none">
+          &times;
+        </button>
+      </div>
+
+      <!-- Tombol Percakapan Baru -->
+      <div class="p-3">
+        <button type="button" id="btnNewChat" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-sm transition">
+          <span>➕</span>
+          <span>Percakapan Baru</span>
+        </button>
+      </div>
+
+      <!-- Pencarian Riwayat -->
+      <div class="px-3 pb-2">
+        <div class="relative">
+          <input type="text" id="searchChatInput" placeholder="🔍 Cari riwayat kitab/chat..." 
+            class="w-full bg-emerald-900/80 text-white placeholder-emerald-400 text-xs rounded-lg pl-3 pr-7 py-2 border border-emerald-800 focus:outline-none focus:border-emerald-500" />
+          <button type="button" id="btnClearSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-emerald-300 hover:text-white text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar Riwayat Percakapan -->
+      <div class="flex-1 overflow-y-auto px-2 py-1 space-y-1" id="chatHistoryList">
+        <!-- Diisi otomatis via JS -->
+      </div>
+
+      <!-- Panel Monitor Jatah Token & Kuota Harian -->
+      <div class="p-3 bg-emerald-900/70 border-t border-emerald-800/80 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-emerald-200">📊 Pemakaian Hari Ini</span>
+          <button type="button" id="btnResetStats" class="text-[10px] text-emerald-400 hover:text-white underline">Reset</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-emerald-950/80 p-2 rounded-lg border border-emerald-800">
+            <div class="text-[10px] text-emerald-400">Permintaan (Req)</div>
+            <div class="font-bold text-sm text-white" id="statRequests">0 <span class="text-[10px] font-normal text-emerald-400">/ ~500</span></div>
+          </div>
+          <div class="bg-emerald-950/80 p-2 rounded-lg border border-emerald-800">
+            <div class="text-[10px] text-emerald-400">Estimasi Token</div>
+            <div class="font-bold text-sm text-amber-300" id="statTokens">0</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-0.5 text-[11px]">
+          <span class="text-emerald-300">Reset: ±14.00/15.00 WIB</span>
+          <a href="https://aistudio.google.com/app/usage" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline font-medium">
+            Cek Kuota Live ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AREA UTAMA (KANAN) -->
+    <div class="flex-1 flex flex-col h-full min-w-0 bg-slate-50 relative">
+
+      <!-- TOP NAVBAR -->
+      <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between shrink-0 z-20 shadow-2xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" id="btnOpenSidebar" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 shrink-0" aria-label="Menu Riwayat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm sm:text-base text-slate-800 truncate" id="currentChatTitle">Percakapan Baru</h1>
+            <p class="text-[11px] text-slate-500 truncate" id="headerModelInfo">Model: Gemini 3.5 Flash-Lite</p>
+          </div>
+        </div>
+
+        <!-- Tombol Kanan: Pengaturan API & Menu Titik Tiga -->
+        <div class="flex items-center gap-1.5 shrink-0 relative">
+          <button type="button" id="btnOpenSettings" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            <span>⚙️ API Key</span>
+            <span id="keyCountBadge" class="bg-emerald-700 text-white font-bold px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+          </button>
+
+          <!-- Tombol Titik Tiga (Opsi Sesi) -->
+          <div class="relative">
+            <button type="button" id="btnMoreMenu" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition" aria-label="Opsi lainnya">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path>
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu Titik Tiga -->
+            <div id="moreDropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-xs">
+              <button type="button" id="menuNewChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
+                <span>➕</span> Percakapan Baru
+              </button>
+              <button type="button" id="menuRenameChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
+                <span>✏️</span> Ganti Judul Chat
+              </button>
+              <button type="button" id="menuExportChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
+                <span>📋</span> Salin Seluruh Obrolan
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <button type="button" id="menuDeleteChat" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 flex items-center gap-2 text-rose-600 font-medium">
+                <span>🗑️</span> Hapus Obrolan Ini
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- AREA PESAN OBROLAN (SCROLLABLE) -->
+      <div id="chatContainer" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-4">
+        
+        <!-- Tampilan Selamat Datang (Muncul saat chat kosong) -->
+        <div id="welcomeScreen" class="max-w-xl mx-auto my-6 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white font-arab text-3xl font-bold flex items-center justify-center mx-auto shadow-md">
+            ق
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">Asisten Kitab Kuning AI</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Ketik pertanyaan, tempel teks kitab gundul, atau foto halaman kitab di bawah. Anda bisa bertanya bebas atau memakai 4 tombol analisis cepat.
+            </p>
+          </div>
+
+          <!-- Peringatan API Key Kosong -->
+          <div id="noKeyBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-left flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-amber-900">API Key Belum Diisi</div>
+              <div class="text-[11px] text-amber-800">Isi minimal 1 API Key Google AI Studio untuk mulai.</div>
+            </div>
+            <button type="button" id="btnBannerSetupKey" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+              Isi Kunci
+            </button>
+          </div>
+
+          <!-- Contoh Prompt Cepat -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left pt-2">
+            <button type="button" class="sample-prompt-btn bg-white hover:bg-emerald-50/70 border border-slate-200 p-3 rounded-xl transition" data-prompt="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ">
+              <div class="text-xs font-bold text-emerald-800">Contoh Teks Arab</div>
+              <div class="font-arab text-base text-slate-700 text-right mt-1">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+            </button>
+            <button type="button" class="sample-prompt-btn bg-white hover:bg-emerald-50/70 border border-slate-200 p-3 rounded-xl transition" data-prompt="Jelaskan perbedaan antara Fa'il dan Na'ibul Fa'il beserta contohnya dalam kitab kuning.">
+              <div class="text-xs font-bold text-emerald-800">Tanya Kaidah Nahwu</div>
+              <div class="text-xs text-slate-600 mt-1">Perbedaan Fa'il dan Na'ibul Fa'il beserta contohnya...</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Gelembung Pesan -->
+        <div id="messagesList" class="max-w-3xl mx-auto space-y-4 pb-2"></div>
+
+        <!-- Indikator Sedang Mengetik / Memproses -->
+        <div id="typingIndicator" class="hidden max-w-3xl mx-auto">
+          <div class="bg-white border border-emerald-200 rounded-2xl p-3.5 inline-flex items-center gap-3 shadow-2xs">
+            <div class="w-5 h-5 border-2 border-emerald-200 border-t-emerald-700 rounded-full animate-spin"></div>
+            <span class="text-xs font-medium text-emerald-900" id="typingStatusText">Sedang menganalisis kitab...</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- AREA INPUT BAWAH (COMPOSER SEPERTI GEMINI / CHATGPT) -->
+      <div class="bg-white border-t border-slate-200 px-3 sm:px-5 pt-2.5 pb-3 shrink-0 z-20">
+        <div class="max-w-3xl mx-auto space-y-2">
+
+          <!-- Banner Mode Edit Prompt (Muncul saat mengedit pesan lama) -->
+          <div id="editModeBanner" class="hidden bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-lg flex items-center justify-between text-xs">
+            <span class="font-semibold text-amber-900">✏️ Mengedit pertanyaan sebelumnya (jawaban setelahnya akan diperbarui)</span>
+            <button type="button" id="btnCancelEdit" class="text-amber-800 hover:text-amber-950 font-bold underline">Batal</button>
+          </div>
+
+          <!-- Preview Gambar yang Akan Dikirim -->
+          <div id="imagePreviewBox" class="hidden inline-flex items-center gap-2 bg-slate-100 border border-slate-300 px-2.5 py-1.5 rounded-xl">
+            <img id="imagePreviewImg" src="" alt="Preview" class="w-10 h-10 object-cover rounded-lg" />
+            <div class="text-xs max-w-[160px] truncate font-medium text-slate-700" id="imagePreviewName">foto-kitab.jpg</div>
+            <button type="button" id="btnRemoveImage" class="w-5 h-5 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center hover:bg-rose-600">×</button>
+          </div>
+
+          <!-- Kotak Input Utama -->
+          <div class="bg-slate-50 border border-slate-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-2xl p-2 transition">
+            <textarea id="promptInput" dir="auto" rows="2"
+              class="w-full bg-transparent resize-none outline-none text-sm sm:text-base px-2 py-1 max-h-40 leading-relaxed"
+              placeholder="Ketik pertanyaan atau tempel teks Arab di sini..."></textarea>
+
+            <!-- Baris Kontrol di Dalam Kotak Input -->
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80 mt-1 px-1">
+              <div class="flex items-center gap-1.5">
+                <!-- Tombol Kamera / Upload Gambar -->
+                <label class="cursor-pointer inline-flex items-center gap-1 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition">
+                  <span>📷</span>
+                  <span class="hidden sm:inline">Foto Kitab</span>
+                  <input type="file" id="imageFileInput" accept="image/*" class="hidden" />
+                </label>
+
+                <!-- Tombol Tempel Clipboard -->
+                <button type="button" id="btnPasteInput" class="inline-flex items-center gap-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition" title="Tempel Teks">
+                  <span>📋</span>
+                  <span class="hidden sm:inline">Tempel</span>
+                </button>
+
+                <!-- Tombol Arah Teks (Auto / Kiri / Kanan) -->
+                <button type="button" id="btnToggleDir" class="inline-flex items-center gap-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition" title="Ubah Rata Teks">
+                  <span>⇄</span>
+                  <span id="dirLabel">Rata: Auto</span>
+                </button>
+              </div>
+
+              <!-- Tombol Kirim Utama -->
+              <button type="button" id="btnSendMain" class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-semibold text-xs sm:text-sm px-4 py-1.5 rounded-xl shadow-xs transition">
+                <span>Kirim</span>
+                <span>➤</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 PILIHAN TOMBOL CEPAT (BISA DIGESER HORIZONTAL & DIKLIK LANCAR) -->
+          <div class="chip-scroll" id="quickModesBar">
+            <button type="button" class="chip-btn quick-mode-btn bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="harakat_terjemah">
+              📖 Harakat & Terjemah
+            </button>
+            <button type="button" class="chip-btn quick-mode-btn bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-900 border border-teal-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="irab_tabel">
+              📊 I'rab Tabel
+            </button>
+            <button type="button" class="chip-btn quick-mode-btn bg-cyan-50 hover:bg-cyan-100 active:bg-cyan-200 text-cyan-900 border border-cyan-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="sharaf_tashrif">
+              🔤 Bedah Sharaf
+            </button>
+            <button type="button" class="chip-btn quick-mode-btn bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-900 border border-indigo-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="balaghah_syarah">
+              💡 Maksud & Syarah
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN 5 API KEY -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-base">Pengaturan API Key (5 Slot Rotasi)</h3>
+          <p class="text-xs text-emerald-200">Otomatis berpindah kunci jika salah satu mencapai limit.</p>
+        </div>
+        <button type="button" id="btnCloseModalTop" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Mesin Model Gemini:</label>
+          <select id="modelSelect" class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl p-2.5 bg-slate-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Hemat Kuota & Cepat - Disarankan)</option>
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Analisis Kitab Lebih Mendalam)</option>
+          </select>
+        </div>
+
+        <div class="space-y-2.5" id="apiKeyInputs">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">API Key #1 (Utama)</label>
+            <input type="password" id="key1" placeholder="Tempel AIzaSy... di sini" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">API Key #2 (Cadangan 1)</label>
+            <input type="password" id="key2" placeholder="Opsional - Tempel AIzaSy... di sini" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">API Key #3 (Cadangan 2)</label>
+            <input type="password" id="key3" placeholder="Opsional - Tempel AIzaSy... di sini" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">API Key #4 (Cadangan 3)</label>
+            <input type="password" id="key4" placeholder="Opsional - Tempel AIzaSy... di sini" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">API Key #5 (Cadangan 4)</label>
+            <input type="password" id="key5" placeholder="Opsional - Tempel AIzaSy... di sini" class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs text-slate-700 space-y-2">
+          <div class="font-semibold text-emerald-900">💾 Cadangan Data</div>
+          <div>Simpan riwayat chat &amp; API key ke satu file, lalu pulihkan kapan saja. Foto lampiran tidak ikut disimpan. File cadangan berisi API key, simpan baik-baik.</div>
+          <div class="flex gap-2">
+            <button type="button" id="btnBackup" class="px-3 py-2 bg-emerald-700 text-white rounded-lg font-semibold">⬇️ Cadangkan</button>
+            <button type="button" id="btnRestore" class="px-3 py-2 bg-white border border-emerald-300 text-emerald-900 rounded-lg font-semibold">⬆️ Pulihkan</button>
+            <input type="file" id="restoreFile" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600">
+          <span class="font-semibold text-slate-700">🔒 Tersimpan Lokal:</span> Kunci hanya disimpan di memori browser HP Anda sendiri (<code>localStorage</code>).
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" id="btnToggleShowKeys" class="text-xs text-slate-600 hover:text-slate-900 font-medium">
+          👁️ Tampilkan Kunci
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnCancelSettings" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg">Batal</button>
+          <button type="button" id="btnSaveSettings" class="px-4 py-2 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT UTAMA (TERSTRUKTUR & ANTI-MACET) -->
+  <script>
+    (function() {
+      // Penyimpanan aman: jika localStorage diblokir (file:// / content://), pakai memori sementara
+      const mem = {};
+      const S = {
+        get(k) { try { const v = window.localStorage.getItem(k); return v === null ? (k in mem ? mem[k] : null) : v; } catch (e) { return k in mem ? mem[k] : null; } },
+        set(k, v) { mem[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} }
+      };
+      const J = (k, d) => { try { const v = JSON.parse(S.get(k)); return v == null ? d : v; } catch (e) { return d; } };
+      // Markdown cadangan bila CDN marked gagal dimuat
+      function simpleMd(t) {
+        const esc = x => x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+        const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+        const L = t.split("\n"), o = []; let i = 0;
+        while (i < L.length) {
+          const l = L[i];
+          if (/^\s*\|/.test(l)) {
+            const rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]);
+            const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c => inl(c.trim()));
+            let h = "<table>";
+            rows.forEach((r, n) => { if (/^[\s|:-]+$/.test(r)) return; const tg = n === 0 ? "th" : "td"; h += "<tr>" + cells(r).map(c => `<${tg}>${c}</${tg}>`).join("") + "</tr>"; });
+            o.push(h + "</table>"); continue;
+          }
+          const hm = l.match(/^#{1,6}\s+(.*)/);
+          if (hm) o.push("<h3>" + inl(hm[1]) + "</h3>");
+          else if (/^\s*[-*]\s+/.test(l)) o.push("<ul><li>" + inl(l.replace(/^\s*[-*]\s+/,"")) + "</li></ul>");
+          else if (l.trim()) o.push("<p>" + inl(l) + "</p>");
+          i++;
+        }
+        return o.join("");
+      }
+      const toHtml = t => { try { if (window.marked && marked.parse) return marked.parse(t); } catch (e) {} return simpleMd(t); };
+      // State Aplikasi
+      let chats = [];
+      let activeChatId = null;
+      let editingMessageIndex = null;
+      let pendingImageBase64 = null;
+      let pendingImageMime = null;
+      let pendingImageDataUrl = null;
+      let dirModes = ["auto", "ltr", "rtl"];
+      let dirLabels = ["Rata: Auto", "Rata: Kiri", "Rata: Kanan"];
+      let currentDirIdx = 0;
+      let isProcessing = false;
+
+      // Elemen DOM
+      const el = {
+        sidebar: document.getElementById("sidebar"),
+        sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+        btnOpenSidebar: document.getElementById("btnOpenSidebar"),
+        btnCloseSidebar: document.getElementById("btnCloseSidebar"),
+        btnNewChat: document.getElementById("btnNewChat"),
+        searchChatInput: document.getElementById("searchChatInput"),
+        btnClearSearch: document.getElementById("btnClearSearch"),
+        chatHistoryList: document.getElementById("chatHistoryList"),
+        statRequests: document.getElementById("statRequests"),
+        statTokens: document.getElementById("statTokens"),
+        btnResetStats: document.getElementById("btnResetStats"),
+
+        currentChatTitle: document.getElementById("currentChatTitle"),
+        headerModelInfo: document.getElementById("headerModelInfo"),
+        btnOpenSettings: document.getElementById("btnOpenSettings"),
+        keyCountBadge: document.getElementById("keyCountBadge"),
+        btnMoreMenu: document.getElementById("btnMoreMenu"),
+        moreDropdown: document.getElementById("moreDropdown"),
+        menuNewChat: document.getElementById("menuNewChat"),
+        menuRenameChat: document.getElementById("menuRenameChat"),
+        menuExportChat: document.getElementById("menuExportChat"),
+        menuDeleteChat: document.getElementById("menuDeleteChat"),
+
+        chatContainer: document.getElementById("chatContainer"),
+        welcomeScreen: document.getElementById("welcomeScreen"),
+        noKeyBanner: document.getElementById("noKeyBanner"),
+        btnBannerSetupKey: document.getElementById("btnBannerSetupKey"),
+        messagesList: document.getElementById("messagesList"),
+        typingIndicator: document.getElementById("typingIndicator"),
+        typingStatusText: document.getElementById("typingStatusText"),
+
+        editModeBanner: document.getElementById("editModeBanner"),
+        btnCancelEdit: document.getElementById("btnCancelEdit"),
+        imagePreviewBox: document.getElementById("imagePreviewBox"),
+        imagePreviewImg: document.getElementById("imagePreviewImg"),
+        imagePreviewName: document.getElementById("imagePreviewName"),
+        btnRemoveImage: document.getElementById("btnRemoveImage"),
+        promptInput: document.getElementById("promptInput"),
+        imageFileInput: document.getElementById("imageFileInput"),
+        btnPasteInput: document.getElementById("btnPasteInput"),
+        btnToggleDir: document.getElementById("btnToggleDir"),
+        dirLabel: document.getElementById("dirLabel"),
+        btnSendMain: document.getElementById("btnSendMain"),
+
+        settingsModal: document.getElementById("settingsModal"),
+        btnCloseModalTop: document.getElementById("btnCloseModalTop"),
+        btnCancelSettings: document.getElementById("btnCancelSettings"),
+        btnSaveSettings: document.getElementById("btnSaveSettings"),
+        btnToggleShowKeys: document.getElementById("btnToggleShowKeys"),
+        modelSelect: document.getElementById("modelSelect")
+      };
+
+      // Inisialisasi
+      function init() {
+        const steps = [bindEvents, loadSettings, loadStats, loadChats];
+        steps.forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+      }
+
+      // Daftarkan Semua Event Listener
+      function bindEvents() {
+        // Sidebar Mobile
+        el.btnOpenSidebar.addEventListener("click", () => toggleSidebar(true));
+        el.btnCloseSidebar.addEventListener("click", () => toggleSidebar(false));
+        el.sidebarBackdrop.addEventListener("click", () => toggleSidebar(false));
+
+        // Percakapan Baru & Pencarian
+        el.btnNewChat.addEventListener("click", () => {
+          createNewChat();
+          toggleSidebar(false);
+        });
+        el.searchChatInput.addEventListener("input", () => {
+          const q = el.searchChatInput.value;
+          el.btnClearSearch.classList.toggle("hidden", !q);
+          renderChatHistory(q);
+        });
+        el.btnClearSearch.addEventListener("click", () => {
+          el.searchChatInput.value = "";
+          el.btnClearSearch.classList.add("hidden");
+          renderChatHistory("");
+        });
+        el.btnResetStats.addEventListener("click", () => {
+          if (confirm("Reset penghitung permintaan & token hari ini ke 0?")) {
+            const today = new Date().toDateString();
+            S.set("kitab_usage_stats", JSON.stringify({ date: today, requests: 0, tokens: 0 }));
+            loadStats();
+          }
+        });
+
+        // Menu Titik Tiga
+        el.btnMoreMenu.addEventListener("click", (e) => {
+          e.stopPropagation();
+          el.moreDropdown.classList.toggle("hidden");
+        });
+        document.addEventListener("click", (e) => {
+          if (!el.moreDropdown.contains(e.target) && !el.btnMoreMenu.contains(e.target)) {
+            el.moreDropdown.classList.add("hidden");
+          }
+        });
+        el.menuNewChat.addEventListener("click", () => {
+          el.moreDropdown.classList.add("hidden");
+          createNewChat();
+        });
+        el.menuRenameChat.addEventListener("click", () => {
+          el.moreDropdown.classList.add("hidden");
+          renameCurrentChat();
+        });
+        el.menuExportChat.addEventListener("click", () => {
+          el.moreDropdown.classList.add("hidden");
+          copyFullChat();
+        });
+        el.menuDeleteChat.addEventListener("click", () => {
+          el.moreDropdown.classList.add("hidden");
+          deleteCurrentChat();
+        });
+
+        // Modal Pengaturan API Key
+        el.btnOpenSettings.addEventListener("click", () => toggleModal(true));
+        el.btnBannerSetupKey.addEventListener("click", () => toggleModal(true));
+        el.btnCloseModalTop.addEventListener("click", () => toggleModal(false));
+        el.btnCancelSettings.addEventListener("click", () => toggleModal(false));
+        el.btnSaveSettings.addEventListener("click", saveSettings);
+        el.btnToggleShowKeys.addEventListener("click", toggleShowKeys);
+        document.getElementById("btnBackup").addEventListener("click", backupData);
+        document.getElementById("btnRestore").addEventListener("click", () => document.getElementById("restoreFile").click());
+        document.getElementById("restoreFile").addEventListener("change", restoreData);
+
+        // Input & Tombol Kirim
+        el.btnSendMain.addEventListener("click", () => handleSend("free_chat"));
+        el.promptInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSend("free_chat");
+          }
+        });
+        el.promptInput.addEventListener("input", autoResizeTextarea);
+
+        // 4 Tombol Pilihan Cepat
+        document.querySelectorAll(".quick-mode-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const mode = btn.getAttribute("data-mode");
+            handleSend(mode);
+          });
+        });
+
+        // Contoh Prompt di Welcome Screen
+        document.querySelectorAll(".sample-prompt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            el.promptInput.value = btn.getAttribute("data-prompt");
+            autoResizeTextarea();
+            el.promptInput.focus();
+          });
+        });
+
+        // Kontrol Gambar, Tempel, Arah Teks, Batal Edit
+        el.imageFileInput.addEventListener("change", handleImageSelect);
+        el.btnRemoveImage.addEventListener("click", clearPendingImage);
+        el.btnPasteInput.addEventListener("click", pasteFromClipboard);
+        el.btnToggleDir.addEventListener("click", cycleTextDirection);
+        el.btnCancelEdit.addEventListener("click", cancelEditMode);
+
+        // Delegasi Klik pada Daftar Pesan (Edit Prompt & Salin Jawaban)
+        el.messagesList.addEventListener("click", (e) => {
+          const editBtn = e.target.closest(".btn-edit-msg");
+          if (editBtn) {
+            const idx = parseInt(editBtn.getAttribute("data-idx"), 10);
+            startEditMessage(idx);
+            return;
+          }
+          const copyBtn = e.target.closest(".btn-copy-msg");
+          if (copyBtn) {
+            const idx = parseInt(copyBtn.getAttribute("data-idx"), 10);
+            copySingleMessage(idx);
+          }
+        });
+
+        // Delegasi Klik pada Daftar Riwayat Sidebar
+        el.chatHistoryList.addEventListener("click", (e) => {
+          const delBtn = e.target.closest(".btn-del-history");
+          if (delBtn) {
+            e.stopPropagation();
+            const id = delBtn.getAttribute("data-id");
+            deleteChatById(id);
+            return;
+          }
+          const chatItem = e.target.closest(".chat-history-item");
+          if (chatItem) {
+            const id = chatItem.getAttribute("data-id");
+            selectChat(id);
+            toggleSidebar(false);
+          }
+        });
+      }
+
+      // Cadangkan & Pulihkan Data
+      function backupData() {
+        const data = {
+          app: "kitab-kuning-ai", version: 1, savedAt: new Date().toISOString(),
+          keys: J("kitab_api_keys", ["","","","",""]),
+          model: S.get("kitab_model") || "gemini-3.5-flash-lite",
+          chats: J("kitab_chat_sessions", []).map(c => ({ ...c, messages: (c.messages || []).map(m => ({ ...m, imageBase64: null, imageDataUrl: null })) }))
+        };
+        const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "cadangan-kitab-ai-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+
+      function restoreData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          try {
+            const d = JSON.parse(ev.target.result);
+            if (d.app !== "kitab-kuning-ai" || !Array.isArray(d.chats) || !Array.isArray(d.keys)) throw new Error("format");
+            if (!confirm("Pulihkan data? Riwayat dan API key saat ini akan diganti isi file cadangan.")) return;
+            S.set("kitab_api_keys", JSON.stringify(d.keys.slice(0, 5)));
+            if (d.model) S.set("kitab_model", d.model);
+            S.set("kitab_chat_sessions", JSON.stringify(d.chats));
+            loadSettings(); loadChats();
+            alert("Data berhasil dipulihkan: " + d.chats.length + " percakapan.");
+          } catch (err) {
+            alert("File cadangan tidak valid.");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      // Helper UI
+      function toggleSidebar(show) {
+        if (show) {
+          el.sidebar.classList.remove("-translate-x-full");
+          el.sidebarBackdrop.classList.remove("hidden");
+        } else {
+          el.sidebar.classList.add("-translate-x-full");
+          el.sidebarBackdrop.classList.add("hidden");
+        }
+      }
+
+      function toggleModal(show) {
+        el.settingsModal.classList.toggle("hidden", !show);
+      }
+
+      function autoResizeTextarea() {
+        el.promptInput.style.height = "auto";
+        el.promptInput.style.height = Math.min(el.promptInput.scrollHeight, 160) + "px";
+      }
+
+      function cycleTextDirection() {
+        currentDirIdx = (currentDirIdx + 1) % dirModes.length;
+        el.promptInput.setAttribute("dir", dirModes[currentDirIdx]);
+        el.dirLabel.textContent = dirLabels[currentDirIdx];
+      }
+
+      // Pengaturan API Key & Model
+      function loadSettings() {
+        const savedKeys = J("kitab_api_keys", ["","","","",""]);
+        let savedModel = S.get("kitab_model") || "gemini-3.5-flash-lite";
+        if (!/^gemini-3\.(5-flash-lite|8-flash)$/.test(savedModel)) {
+          savedModel = "gemini-3.5-flash-lite";
+          S.set("kitab_model", savedModel);
+        }
+
+        for (let i = 1; i <= 5; i++) {
+          document.getElementById(`key${i}`).value = savedKeys[i - 1] || "";
+        }
+        el.modelSelect.value = savedModel;
+        updateKeyStatusUI();
+      }
+
+      function saveSettings() {
+        const keys = [];
+        for (let i = 1; i <= 5; i++) {
+          keys.push(document.getElementById(`key${i}`).value.trim());
+        }
+        const model = el.modelSelect.value;
+        S.set("kitab_api_keys", JSON.stringify(keys));
+        S.set("kitab_model", model);
+        updateKeyStatusUI();
+        toggleModal(false);
+      }
+
+      function updateKeyStatusUI() {
+        const savedKeys = J("kitab_api_keys", ["","","","",""]);
+        const activeCount = savedKeys.filter(k => k && k.length > 10).length;
+        const model = S.get("kitab_model") || "gemini-3.5-flash-lite";
+
+        el.keyCountBadge.textContent = activeCount;
+        el.headerModelInfo.textContent = `Model: ${model} • ${activeCount} Kunci Aktif`;
+        el.noKeyBanner.classList.toggle("hidden", activeCount > 0);
+      }
+
+      function toggleShowKeys() {
+        const inputs = document.querySelectorAll("#apiKeyInputs input");
+        const isPass = inputs[0].type === "password";
+        inputs.forEach(inp => inp.type = isPass ? "text" : "password");
+        el.btnToggleShowKeys.textContent = isPass ? "🙈 Sembunyikan Kunci" : "👁️ Tampilkan Kunci";
+      }
+
+      // Statistik Pemakaian Harian
+      function loadStats() {
+        const today = new Date().toDateString();
+        let stats = J("kitab_usage_stats", null);
+        if (!stats || stats.date !== today) {
+          stats = { date: today, requests: 0, tokens: 0 };
+          S.set("kitab_usage_stats", JSON.stringify(stats));
+        }
+        el.statRequests.innerHTML = `${stats.requests} <span class="text-[10px] font-normal text-emerald-400">/ ~500</span>`;
+        el.statTokens.textContent = stats.tokens.toLocaleString("id-ID");
+      }
+
+      function addUsageStats(tokensUsed) {
+        const today = new Date().toDateString();
+        let stats = J("kitab_usage_stats", null);
+        if (!stats || stats.date !== today) {
+          stats = { date: today, requests: 0, tokens: 0 };
+        }
+        stats.requests += 1;
+        stats.tokens += (tokensUsed || 0);
+        S.set("kitab_usage_stats", JSON.stringify(stats));
+        loadStats();
+      }
+
+      // Manajemen Riwayat Chat
+      function loadChats() {
+        chats = J("kitab_chat_sessions", []);
+        if (chats.length === 0) {
+          createNewChat(false);
+        } else {
+          activeChatId = chats[0].id;
+        }
+        renderChatHistory("");
+        renderActiveChat();
+      }
+
+      function saveChats() {
+        S.set("kitab_chat_sessions", JSON.stringify(chats));
+      }
+
+      function createNewChat(shouldSave = true) {
+        cancelEditMode();
+        clearPendingImage();
+        el.promptInput.value = "";
+        autoResizeTextarea();
+
+        const newChat = {
+          id: "chat_" + Date.now(),
+          title: "Percakapan Baru",
+          updatedAt: Date.now(),
+          messages: []
+        };
+        chats.unshift(newChat);
+        activeChatId = newChat.id;
+        if (shouldSave) saveChats();
+        renderChatHistory(el.searchChatInput.value);
+        renderActiveChat();
+      }
+
+      function selectChat(id) {
+        cancelEditMode();
+        activeChatId = id;
+        renderChatHistory(el.searchChatInput.value);
+        renderActiveChat();
+      }
+
+      function getActiveChat() {
+        return chats.find(c => c.id === activeChatId);
+      }
+
+      function renameCurrentChat() {
+        const chat = getActiveChat();
+        if (!chat) return;
+        const newTitle = prompt("Masukkan judul baru untuk percakapan ini:", chat.title);
+        if (newTitle && newTitle.trim()) {
+          chat.title = newTitle.trim();
+          saveChats();
+          renderChatHistory(el.searchChatInput.value);
+          el.currentChatTitle.textContent = chat.title;
+        }
+      }
+
+      function deleteCurrentChat() {
+        if (!activeChatId) return;
+        deleteChatById(activeChatId);
+      }
+
+      function deleteChatById(id) {
+        if (!confirm("Hapus riwayat percakapan ini?")) return;
+        chats = chats.filter(c => c.id !== id);
+        if (chats.length === 0) {
+          createNewChat(true);
+        } else {
+          if (activeChatId === id) {
+            activeChatId = chats[0].id;
+          }
+          saveChats();
+          renderChatHistory(el.searchChatInput.value);
+          renderActiveChat();
+        }
+      }
+
+      function copyFullChat() {
+        const chat = getActiveChat();
+        if (!chat || chat.messages.length === 0) {
+          alert("Belum ada isi percakapan untuk disalin.");
+          return;
+        }
+        const text = chat.messages.map(m => {
+          const sender = m.role === "user" ? "GURU" : "ASISTEN KITAB AI";
+          return `[${sender}]
+${m.text}`;
+        }).join("\n\n---\n\n");
+        navigator.clipboard.writeText(text).then(() => alert("Seluruh isi percakapan disalin!"));
+      }
+
+      function renderChatHistory(filterQuery) {
+        const q = (filterQuery || "").toLowerCase().trim();
+        const filtered = chats.filter(c => {
+          if (!q) return true;
+          const inTitle = c.title.toLowerCase().includes(q);
+          const inMsgs = c.messages.some(m => m.text.toLowerCase().includes(q));
+          return inTitle || inMsgs;
+        });
+
+        if (filtered.length === 0) {
+          el.chatHistoryList.innerHTML = `<div class="text-center text-xs text-emerald-400 py-6">Tidak ada riwayat cocok.</div>`;
+          return;
+        }
+
+        el.chatHistoryList.innerHTML = filtered.map(c => {
+          const isActive = c.id === activeChatId;
+          const bgClass = isActive ? "bg-emerald-800 text-white font-semibold" : "text-emerald-200 hover:bg-emerald-900/60";
+          return `
+            <div class="chat-history-item group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs transition ${bgClass}" data-id="${c.id}">
+              <span class="truncate pr-2">${escapeHtml(c.title)}</span>
+              <button type="button" class="btn-del-history opacity-70 hover:opacity-100 text-emerald-300 hover:text-rose-300 px-1" data-id="${c.id}" title="Hapus">×</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderActiveChat() {
+        const chat = getActiveChat();
+        if (!chat) return;
+
+        el.currentChatTitle.textContent = chat.title;
+
+        if (chat.messages.length === 0) {
+          el.welcomeScreen.classList.remove("hidden");
+          el.messagesList.innerHTML = "";
+          return;
+        }
+
+        el.welcomeScreen.classList.add("hidden");
+        el.messagesList.innerHTML = chat.messages.map((msg, idx) => {
+          if (msg.role === "user") {
+            const imgHtml = msg.imageDataUrl
+              ? `<img src="${msg.imageDataUrl}" alt="Lampiran Kitab" class="max-h-44 rounded-lg mb-2 border border-emerald-500/40" />`
+              : "";
+            const modeBadge = msg.modeLabel
+              ? `<div class="inline-block bg-emerald-900/40 text-emerald-100 text-[10px] font-semibold px-2 py-0.5 rounded mb-1">${escapeHtml(msg.modeLabel)}</div>`
+              : "";
+            return `
+              <div class="flex flex-col items-end">
+                <div class="max-w-[88%] sm:max-w-[78%] bg-emerald-700 text-white rounded-2xl rounded-tr-xs px-4 py-3 shadow-xs">
+                  ${modeBadge}
+                  ${imgHtml}
+                  <div dir="auto" class="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.text)}</div>
+                </div>
+                <div class="flex items-center gap-2 mt-1 px-1">
+                  <button type="button" class="btn-edit-msg text-[11px] text-slate-500 hover:text-emerald-700 font-medium" data-idx="${idx}">
+                    ✏️ Edit Prompt
+                  </button>
+                </div>
+              </div>
+            `;
+          } else {
+            const renderedHtml = formatMarkdownWithArabic(msg.text);
+            const keyInfo = msg.usedKeySlot ? `Kunci #${msg.usedKeySlot}` : "Gemini AI";
+            return `
+              <div class="flex flex-col items-start">
+                <div class="w-full bg-white border border-slate-200 rounded-2xl rounded-tl-xs px-4 py-3.5 shadow-2xs">
+                  <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-5 h-5 rounded-md bg-emerald-700 text-white font-arab text-xs flex items-center justify-center font-bold">ق</span>
+                      <span class="text-xs font-bold text-slate-700">Asisten Kitab AI</span>
+                      <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded-full">${keyInfo}</span>
+                    </div>
+                    <button type="button" class="btn-copy-msg text-xs text-slate-500 hover:text-emerald-700 font-medium" data-idx="${idx}">
+                      📋 Salin
+                    </button>
+                  </div>
+                  <div class="prose-kitab text-sm sm:text-base text-slate-800">${renderedHtml}</div>
+                </div>
+              </div>
+            `;
+          }
+        }).join("");
+
+        scrollToBottom();
+      }
+
+      function scrollToBottom() {
+        setTimeout(() => {
+          el.chatContainer.scrollTop = el.chatContainer.scrollHeight;
+        }, 50);
+      }
+
+      // Edit Prompt Sebelumnya
+      function startEditMessage(idx) {
+        const chat = getActiveChat();
+        if (!chat || !chat.messages[idx] || chat.messages[idx].role !== "user") return;
+
+        editingMessageIndex = idx;
+        el.promptInput.value = chat.messages[idx].text;
+        autoResizeTextarea();
+        el.editModeBanner.classList.remove("hidden");
+        el.promptInput.focus();
+      }
+
+      function cancelEditMode() {
+        editingMessageIndex = null;
+        el.editModeBanner.classList.add("hidden");
+      }
+
+      function copySingleMessage(idx) {
+        const chat = getActiveChat();
+        if (!chat || !chat.messages[idx]) return;
+        navigator.clipboard.writeText(chat.messages[idx].text).then(() => {
+          alert("Teks berhasil disalin!");
+        });
+      }
+
+      // Gambar & Clipboard
+      function handleImageSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            let url = ev.target.result, mime = file.type || "image/jpeg";
+            try {
+              const sc = Math.min(1, 1800 / Math.max(img.width, img.height));
+              const cv = document.createElement("canvas");
+              cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+              cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+              url = cv.toDataURL("image/jpeg", 0.85); mime = "image/jpeg";
+            } catch (e) {}
+            setPending(url, mime, file.name);
+          };
+          img.onerror = function() { setPending(ev.target.result, file.type || "image/jpeg", file.name); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      function setPending(url, mime, name) {
+        {
+          pendingImageDataUrl = url;
+          pendingImageBase64 = url.split(",")[1];
+          pendingImageMime = mime;
+
+          el.imagePreviewImg.src = pendingImageDataUrl;
+          el.imagePreviewName.textContent = name;
+          el.imagePreviewBox.classList.remove("hidden");
+        }
+      }
+
+      function clearPendingImage() {
+        pendingImageBase64 = null;
+        pendingImageMime = null;
+        pendingImageDataUrl = null;
+        el.imageFileInput.value = "";
+        el.imagePreviewBox.classList.add("hidden");
+      }
+
+      async function pasteFromClipboard() {
+        try {
+          const text = await navigator.clipboard.readText();
+          el.promptInput.value = text;
+          autoResizeTextarea();
+          el.promptInput.focus();
+        } catch (err) {
+          alert("Browser membatasi akses otomatis clipboard. Silakan tekan tahan di kotak ketik lalu pilih Tempel (Paste).");
+        }
+      }
+
+      // Konfigurasi Instruksi Mode
+      function getModeInstruction(mode) {
+        switch (mode) {
+          case "harakat_terjemah":
+            return {
+              label: "📖 Harakat & Terjemah",
+              instruction: `Berikan hasil dengan format rapi:
+### 1. Teks Berharakat Lengkap (Syakl)
+Tuliskan ulang teks Arab tersebut dengan harakat lengkap yang akurat sesuai kaidah Nahwu-Sharaf.
+### 2. Terjemah Bahasa Indonesia
+Terjemahkan secara akurat sesuai konteks kitab kuning pesantren.
+### 3. Kosakata Penting (Mufradat)
+Tabel 3 kolom: **Kata (Arab)** | **Akar Kata / Bentuk** | **Arti**.`
+            };
+          case "irab_tabel":
+            return {
+              label: "📊 I'rab Tabel",
+              instruction: `Lakukan bedah I'rab lengkap:
+### 1. Teks Berharakat Lengkap
+Tuliskan teks Arab dengan harakat akhir yang tepat.
+### 2. Tabel I'rab Kata per Kata
+Buat tabel Markdown 4 kolom:
+| Lafaz / Kata | Kedudukan (I'rab) | Hukum & Tanda I'rab | Alasan / Penjelasan (Ta'lil) |
+### 3. Kedudukan Jumlah (I'rab al-Jumal)
+Jelaskan kedudukan jumlah utama secara ringkas.`
+            };
+          case "sharaf_tashrif":
+            return {
+              label: "🔤 Bedah Sharaf",
+              instruction: `Lakukan bedah ilmu Sharaf:
+### 1. Teks Berharakat Lengkap
+Tuliskan teks Arab dengan harakat lengkap.
+### 2. Tabel Analisis Sharaf
+Buat tabel Markdown 5 kolom:
+| Lafaz | Akar Huruf (Madah) | Shighat | Wazan & Bab | Jenis Bina' |
+### 3. Ringkasan Tashrif Istilahi
+Tuliskan urutan tashrif istilahi untuk kata kerja/musytaq utama.`
+            };
+          case "balaghah_syarah":
+            return {
+              label: "💡 Maksud & Syarah",
+              instruction: `Jelaskan kandungan makna ibarat kitab tersebut:
+### 1. Teks Berharakat & Terjemah Inti
+### 2. Penjelasan Maksud (Syarah Singkat)
+Uraikan maksud hukum atau pesan utama dalam poin-poin jelas untuk bahan mengajar.
+### 3. Analisis Balaghah
+Identifikasi unsur gaya bahasa (Tasybih, Majaz, Kinayah, Qashr, dll) jika ada.`
+            };
+          default:
+            return {
+              label: "",
+              instruction: ""
+            };
+        }
+      }
+
+      // Kirim Pesan & Panggil Gemini API
+      async function handleSend(mode) {
+        if (isProcessing) return;
+
+        const text = el.promptInput.value.trim();
+        if (!text && !pendingImageBase64) {
+          alert("Silakan ketik pertanyaan, tempel teks Arab, atau pilih foto kitab terlebih dahulu.");
+          el.promptInput.focus();
+          return;
+        }
+
+        const savedKeys = J("kitab_api_keys", ["","","","",""]);
+        const validKeys = savedKeys
+          .map((k, idx) => ({ key: k.trim(), slot: idx + 1 }))
+          .filter(item => item.key.length > 10);
+
+        if (validKeys.length === 0) {
+          alert("API Key belum diisi. Silakan isi minimal 1 API Key di menu Pengaturan.");
+          toggleModal(true);
+          return;
+        }
+
+        const chat = getActiveChat();
+        if (!chat) return;
+
+        const modeInfo = getModeInstruction(mode);
+        const displayUserText = text || `(Menganalisis foto halaman kitab dengan mode ${modeInfo.label})`;
+
+        // Jika sedang dalam mode Edit Prompt, potong riwayat mulai dari indeks pesan yang diedit
+        if (editingMessageIndex !== null) {
+          chat.messages = chat.messages.slice(0, editingMessageIndex);
+          cancelEditMode();
+        }
+
+        // Tambahkan pesan user ke riwayat
+        const userMsgObj = {
+          role: "user",
+          text: displayUserText,
+          modeLabel: modeInfo.label,
+          apiInstruction: modeInfo.instruction,
+          imageBase64: pendingImageBase64,
+          imageMime: pendingImageMime,
+          imageDataUrl: pendingImageDataUrl
+        };
+        chat.messages.push(userMsgObj);
+
+        // Update judul percakapan otomatis dari pesan pertama
+        if (chat.messages.length === 1) {
+          chat.title = displayUserText.slice(0, 36) + (displayUserText.length > 36 ? "..." : "");
+        }
+        chat.updatedAt = Date.now();
+
+        // Reset input segera
+        el.promptInput.value = "";
+        autoResizeTextarea();
+        clearPendingImage();
+
+        saveChats();
+        renderChatHistory(el.searchChatInput.value);
+        renderActiveChat();
+
+        // Susun riwayat percakapan (Multi-turn context) untuk dikirim ke Gemini API
+        const contentsPayload = chat.messages.map((m, idx) => {
+          const isLastUserMsg = (idx === chat.messages.length - 1) && m.role === "user";
+          const parts = [];
+
+          let combinedText = m.text;
+          if (isLastUserMsg && m.apiInstruction) {
+            combinedText = `${m.apiInstruction}
+
+Teks / Pertanyaan Guru:
+${m.text}`;
+          }
+          parts.push({ text: combinedText });
+
+          if (m.imageBase64 && m.imageMime) {
+            parts.push({
+              inlineData: {
+                mimeType: m.imageMime,
+                data: m.imageBase64
+              }
+            });
+          }
+
+          return {
+            role: m.role === "user" ? "user" : "model",
+            parts: parts
+          };
+        });
+
+        const systemPrompt = `Kamu adalah ulama pakar Nahwu, Sharaf, Balaghah, dan asisten pengajar kitab kuning pesantren yang ramah, teliti, dan komunikatif.
+Aturan Wajib:
+1. Jika input menyertakan foto halaman kitab, transkripsikan teks Arabnya dengan harakat lengkap yang akurat sebelum menjelaskan.
+2. Gunakan istilah gramatika pesantren yang jelas (mubtada', khabar, fa'il, maf'ul bih, dll).
+3. Jangan mengarang rujukan kitab jika tidak yakin.
+4. Jawab pertanyaan lanjutan guru secara kontekstual menyambung percakapan sebelumnya.`;
+
+        const payload = {
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: contentsPayload,
+          generationConfig: {
+            temperature: 0.25
+          }
+        };
+
+        let model = S.get("kitab_model") || "gemini-3.5-flash-lite";
+        if (!/^gemini-3\.(5-flash-lite|8-flash)$/.test(model)) model = "gemini-3.5-flash-lite";
+
+        isProcessing = true;
+        el.typingIndicator.classList.remove("hidden");
+        scrollToBottom();
+
+        let success = false;
+        let lastError = "";
+
+        for (let i = 0; i < validKeys.length; i++) {
+          const current = validKeys[i];
+          el.typingStatusText.textContent = `Memproses dengan Kunci #${current.slot} (${model})...`;
+
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${current.key}`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            let data = {};
+            try { data = await res.json(); } catch (e) {}
+
+            if (!res.ok) {
+              const errMsg = data?.error?.message || `HTTP ${res.status}`;
+              lastError = `Kunci #${current.slot}: ${errMsg}`;
+              if (res.status === 404) throw new Error(`Model "${model}" tidak ditemukan/tidak tersedia. Ganti model di Pengaturan.\n${errMsg}`);
+              if (i < validKeys.length - 1) {
+                el.typingStatusText.textContent = `Kunci #${current.slot} limit/kendala, pindah ke Kunci #${validKeys[i+1].slot}...`;
+                continue;
+              } else {
+                throw new Error(lastError);
+              }
+            }
+
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const replyText = parts.filter(p => p.text && !p.thought).map(p => p.text).join("\n");
+            if (!replyText) throw new Error("Respons kosong dari AI. " + (data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || ""));
+
+            const totalTokens = data?.usageMetadata?.totalTokenCount || 0;
+            addUsageStats(totalTokens);
+
+            chat.messages.push({
+              role: "model",
+              text: replyText,
+              usedKeySlot: current.slot
+            });
+            chat.updatedAt = Date.now();
+
+            // Pindahkan chat aktif ke paling atas riwayat
+            chats = [chat, ...chats.filter(c => c.id !== chat.id)];
+            saveChats();
+            renderChatHistory(el.searchChatInput.value);
+            renderActiveChat();
+
+            success = true;
+            break;
+          } catch (err) {
+            lastError = err.message;
+            if (/tidak ditemukan/.test(lastError)) break;
+          }
+        }
+
+        isProcessing = false;
+        el.typingIndicator.classList.add("hidden");
+
+        if (!success) {
+          chat.messages.pop(); saveChats(); renderActiveChat();
+          el.promptInput.value = text; autoResizeTextarea();
+          alert(`Gagal memproses permintaan.
+
+Detail:
+${lastError}`);
+        }
+      }
+
+      // Format Markdown + Sorot Baris Arab
+      function formatMarkdownWithArabic(mdText) {
+        const rawHtml = toHtml(mdText);
+        const temp = document.createElement("div");
+        temp.innerHTML = rawHtml;
+        temp.querySelectorAll("p").forEach(p => {
+          const txt = p.textContent.trim();
+          const arabCount = (txt.match(/[؀-ۿ]/g) || []).length;
+          if (arabCount > 12 && arabCount > txt.length * 0.5) {
+            p.classList.add("arabic-highlight");
+          }
+        });
+        return temp.innerHTML;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Jalankan Aplikasi
+      init();
+    })();
+  </script>
+</body>
+</html>
