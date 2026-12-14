@@ -23,16 +23,16 @@
     html.no-tw #chatHistoryList, html.no-tw #chatContainer { overflow-y: auto; }
     html.no-tw #moreDropdown { position: absolute; right: 0; top: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; width: 190px; z-index: 60; }
     html.no-tw #moreDropdown button, html.no-tw header button, html.no-tw .quick-mode-btn { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; margin: 2px; }
-    html.no-tw :is(#settingsModal,#skillModal,#mcpModal) { position: fixed; inset: 0; z-index: 70; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 12px; }
-    html.no-tw :is(#settingsModal,#skillModal,#mcpModal).hidden { display: none; }
-    html.no-tw :is(#settingsModal,#skillModal,#mcpModal) > div { background: #fff; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 16px; }
-    html.no-tw :is(#settingsModal,#skillModal,#mcpModal) input, html.no-tw :is(#settingsModal,#skillModal,#mcpModal) select, html.no-tw #promptInput { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal,#profileModal) { position: fixed; inset: 0; z-index: 70; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal,#profileModal).hidden { display: none; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal,#profileModal) > div { background: #fff; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 16px; }
+    html.no-tw :is(#settingsModal,#skillModal,#mcpModal,#profileModal) input, html.no-tw :is(#settingsModal,#skillModal,#mcpModal,#profileModal) select, html.no-tw #promptInput { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
     html.no-tw #btnSendMain, html.no-tw #btnSaveSettings { background: #047857; color: #fff; }
-    :is(#settingsModal,#skillModal,#mcpModal) { z-index: 70 !important; } #moreDropdown { z-index: 60 !important; }
+    :is(#settingsModal,#skillModal,#mcpModal,#profileModal) { z-index: 70 !important; } #moreDropdown { z-index: 60 !important; }
     #quickModesBar { touch-action: pan-x; }
     #skillPopup { max-height: 176px; overflow-y: auto; background: #fff; border: 1px solid #6ee7b7; border-radius: 12px; }
     .skill-pick { display: block; width: 100%; text-align: left; padding: 9px 12px; }
-    html.no-tw #skillModal button, html.no-tw #btnSkillChip, html.no-tw #btnMcpChip, html.no-tw #mcpModal button { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; margin: 2px; }
+    html.no-tw #skillModal button, html.no-tw #btnSkillChip, html.no-tw #btnMcpChip, html.no-tw #profileModal button, html.no-tw #mcpModal button { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; margin: 2px; }
     html.no-tw #mcpModal input, html.no-tw #skillText { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
     * {
       box-sizing: border-box;
@@ -259,6 +259,9 @@
               <button type="button" id="menuExportChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
                 <span>📋</span> Salin Seluruh Obrolan
               </button>
+              <button type="button" id="menuProfile" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
+                <span>👤</span> Ganti Profil
+              </button>
               <div class="border-t border-slate-100 my-1"></div>
               <button type="button" id="menuDeleteChat" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 flex items-center gap-2 text-rose-600 font-medium">
                 <span>🗑️</span> Hapus Obrolan Ini
@@ -278,6 +281,7 @@
           </div>
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-slate-800">Asisten Kitab Kuning AI</h2>
+            <button type="button" id="btnProfileWelcome" class="mt-2 inline-flex items-center gap-2 bg-white border border-emerald-300 rounded-full px-3 py-1 text-sm font-semibold text-emerald-800" title="Ganti profil"><span id="welcomeIcon" class="text-xl"></span><span id="welcomeGreeting"></span><span class="text-xs text-slate-400">▾</span></button>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
               Ketik pertanyaan, tempel teks kitab gundul, atau foto halaman kitab di bawah. Anda bisa bertanya bebas atau memakai 4 tombol analisis cepat.
             </p>
@@ -520,9 +524,28 @@
           <input type="password" id="mcpToken" placeholder="Token / API key (opsional)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
           <div id="mcpStatus" class="text-slate-600"></div>
           <button type="button" id="btnAddMcp" class="px-4 py-2 bg-sky-700 text-white rounded-lg font-semibold">Tes &amp; Simpan</button>
-          <div class="text-slate-500">Hanya server MCP jenis HTTP (https) yang mengizinkan akses dari browser (CORS) yang bisa dipakai.</div>
+          <div class="text-slate-500">Hanya server MCP jenis HTTP (https) yang mengizinkan akses dari browser (CORS) yang bisa dipakai. Hasil disimpan sementara 24 jam dan dibatasi 15 permintaan per menit.</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 p-5 text-center space-y-4">
+      <div>
+        <h3 class="font-bold text-base text-slate-800">Pilih Profil Anda</h3>
+        <p class="text-xs text-slate-500 mt-1">Sapaan di aplikasi dan jawaban AI menyesuaikan pilihan ini.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" class="profile-pick border-2 border-emerald-200 hover:border-emerald-600 rounded-2xl p-4" data-g="male">
+          <div class="text-5xl">👳‍♂️</div><div class="font-bold text-sm text-emerald-900 mt-2">Ustadz</div>
+        </button>
+        <button type="button" class="profile-pick border-2 border-emerald-200 hover:border-emerald-600 rounded-2xl p-4" data-g="female">
+          <div class="text-5xl">🧕</div><div class="font-bold text-sm text-emerald-900 mt-2">Ustadzah</div>
+        </button>
+      </div>
+      <button type="button" id="btnCloseProfile" class="text-xs text-slate-500 underline">Tutup</button>
     </div>
   </div>
 
@@ -571,7 +594,7 @@
       let currentDirIdx = 0;
       let isProcessing = false;
       let skills = [], editingSkillId = null;
-      let mcpServers = [], mcpToolMap = {}, mcpDecls = [];
+      let mcpServers = [], mcpToolMap = {}, mcpDecls = [], mcpHits = [];
 
       // Elemen DOM
       const el = {
@@ -629,7 +652,7 @@
 
       // Inisialisasi
       function init() {
-        const steps = [bindEvents, loadSettings, loadStats, loadChats, loadSkills, loadMcp];
+        const steps = [bindEvents, loadSettings, loadStats, loadChats, loadSkills, loadMcp, loadProfile];
         steps.forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
       }
 
@@ -702,6 +725,7 @@
         document.getElementById("restoreFile").addEventListener("change", restoreData);
         bindSkillEvents();
         bindMcpEvents();
+        bindProfileEvents();
 
         // Input & Tombol Kirim
         el.btnSendMain.addEventListener("click", () => handleSend("free_chat"));
@@ -777,6 +801,7 @@
           keys: J("kitab_api_keys", ["","","","",""]),
           skills: J("kitab_skills", []),
           mcp: J("kitab_mcp", []),
+          profile: S.get("kitab_profile") || "",
           model: S.get("kitab_model") || "gemini-3.5-flash-lite",
           chats: J("kitab_chat_sessions", []).map(c => ({ ...c, messages: (c.messages || []).map(m => ({ ...m, imageBase64: null, imageDataUrl: null })) }))
         };
@@ -802,7 +827,8 @@
             S.set("kitab_chat_sessions", JSON.stringify(d.chats));
             if (Array.isArray(d.skills)) S.set("kitab_skills", JSON.stringify(d.skills));
             if (Array.isArray(d.mcp)) S.set("kitab_mcp", JSON.stringify(d.mcp));
-            loadSettings(); loadChats(); loadSkills(); loadMcp();
+            if (d.profile) S.set("kitab_profile", d.profile);
+            loadSettings(); loadChats(); loadSkills(); loadMcp(); applyProfile();
             alert("Data berhasil dipulihkan: " + d.chats.length + " percakapan.");
           } catch (err) {
             alert("File cadangan tidak valid.");
@@ -810,6 +836,29 @@
           e.target.value = "";
         };
         reader.readAsText(file);
+      }
+
+      // ===== PROFIL =====
+      const prof = () => {
+        const g = S.get("kitab_profile");
+        return g === "female" ? { g, icon: "🧕", title: "Ustadzah" } : { g: g === "male" ? "male" : "", icon: "👳‍♂️", title: "Ustadz" };
+      };
+      function applyProfile() {
+        const p = prof();
+        $("welcomeIcon").textContent = p.icon;
+        $("welcomeGreeting").textContent = "Assalamu'alaikum, " + p.title;
+        try { renderActiveChat(); } catch (e) {}
+      }
+      function loadProfile() { applyProfile(); if (!S.get("kitab_profile")) $("profileModal").classList.remove("hidden"); }
+      function bindProfileEvents() {
+        $("profileModal").addEventListener("click", (e) => {
+          const b = e.target.closest(".profile-pick"); if (!b) return;
+          S.set("kitab_profile", b.getAttribute("data-g"));
+          $("profileModal").classList.add("hidden"); applyProfile();
+        });
+        $("btnCloseProfile").addEventListener("click", () => $("profileModal").classList.add("hidden"));
+        $("menuProfile").addEventListener("click", () => { el.moreDropdown.classList.add("hidden"); $("profileModal").classList.remove("hidden"); });
+        $("btnProfileWelcome").addEventListener("click", () => $("profileModal").classList.remove("hidden"));
       }
 
       // ===== MCP =====
@@ -894,10 +943,25 @@
       async function runMcpTool(fname, args) {
         const m = mcpToolMap[fname]; if (!m) return { text: "Tool tidak dikenal.", isError: true };
         const srv = mcpServers.find(x => x.id === m.srvId);
+        // Cache 24 jam: kueri yang sama tidak menembak server lagi
+        const ck = fname + "|" + JSON.stringify(args || {});
+        const hit = J("kitab_mcp_cache", {})[ck];
+        if (hit && Date.now() - hit.t < 86400000) return { text: hit.text, isError: false };
+        // Batas 15 permintaan per menit
+        mcpHits = mcpHits.filter(t => Date.now() - t < 60000);
+        if (mcpHits.length >= 15) return { text: "Batas permintaan ke server MCP per menit tercapai. Minta pengguna menunggu satu menit lalu coba lagi.", isError: true };
+        mcpHits.push(Date.now());
         const call = async () => { if (!srv._ready) await mcpConnect(srv); return mcpRpc(srv, "tools/call", { name: m.tool, arguments: args || {} }); };
         let res; try { res = await call(); } catch (e) { srv._ready = false; res = await call(); }
         const text = (res.content || []).map(c => c.type === "text" ? c.text : (c.uri || "")).filter(Boolean).join("\n") || JSON.stringify(res.structuredContent || {});
-        return { text, isError: !!res.isError };
+        const out = { text, isError: !!res.isError };
+        if (!out.isError && text) {
+          const c = J("kitab_mcp_cache", {}); c[ck] = { t: Date.now(), text: text.slice(0, 12000) };
+          const ks = Object.keys(c).sort((a, b) => c[a].t - c[b].t);
+          while (ks.length > 30) delete c[ks.shift()];
+          S.set("kitab_mcp_cache", JSON.stringify(c));
+        }
+        return out;
       }
       function bindMcpEvents() {
         const open = () => { renderMcpList(); $("mcpModal").classList.remove("hidden"); };
@@ -1240,7 +1304,7 @@
           return;
         }
         const text = chat.messages.map(m => {
-          const sender = m.role === "user" ? "GURU" : "ASISTEN KITAB AI";
+          const sender = m.role === "user" ? prof().title.toUpperCase() : "ASISTEN KITAB AI";
           return `[${sender}]
 ${m.text}`;
         }).join("\n\n---\n\n");
@@ -1297,6 +1361,7 @@ ${m.text}`;
               : "";
             return `
               <div class="flex flex-col items-end">
+                <div class="text-[10px] text-slate-500 px-1 mb-0.5">${prof().icon} ${prof().title}</div>
                 <div class="max-w-[88%] sm:max-w-[78%] bg-emerald-700 text-white rounded-2xl rounded-tr-xs px-4 py-3 shadow-xs">
                   ${modeBadge}
                   ${imgHtml}
@@ -1326,7 +1391,7 @@ ${m.text}`;
                     </button>
                   </div>
                   <div class="prose-kitab text-sm sm:text-base text-slate-800">${renderedHtml}</div>
-                  ${msg.sources && msg.sources.length ? `<div class="mt-3 pt-2 border-t border-slate-100 text-xs"><div class="font-bold text-slate-600 mb-1">📚 Sumber rujukan (MCP)</div>${msg.sources.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block truncate text-emerald-700 underline">${escapeHtml(u)}</a>`).join("")}</div>` : ""}
+                  ${msg.sources && msg.sources.length ? `<div class="mt-3 pt-2 border-t border-slate-100 text-xs"><div class="font-bold text-slate-600 mb-1">📚 Sumber rujukan (MCP): buka &amp; cek halaman aslinya sebelum dikutip</div>${msg.sources.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block truncate text-emerald-700 underline">${escapeHtml(u)}</a>`).join("")}</div>` : ""}
                 </div>
               </div>
             `;
@@ -1478,7 +1543,7 @@ Tuliskan teks Arab (hasil baca foto/teks) dengan harakat.
 ### 2. Hasil Pencarian Rujukan
 Daftar kandidat dari hasil tool, tiap kandidat: **Nama kitab**, penulis (jika ada), juz/halaman, dan kutipan pendek yang cocok. Sertakan tautan jika tool mengembalikannya.
 ### 3. Tingkat Kecocokan
-Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak ditemukan, katakan terus terang dan jangan mengarang rujukan.`
+Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak ditemukan, katakan terus terang dan jangan mengarang rujukan. Tutup dengan pengingat singkat: cuplikan pencarian hanya untuk penemuan awal dan belum sah dijadikan dalil sitasi sebelum halaman aslinya dibuka dan dicek.`
             };
           default:
             return {
@@ -1565,7 +1630,7 @@ Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak di
           if (isLastUserMsg && m.apiInstruction) {
             combinedText = `${m.apiInstruction}
 
-Teks / Pertanyaan Guru:
+Teks / Pertanyaan ${prof().title}:
 ${m.text}`;
           }
           parts.push({ text: combinedText });
@@ -1590,7 +1655,8 @@ Aturan Wajib:
 1. Jika input menyertakan foto halaman kitab, transkripsikan teks Arabnya dengan harakat lengkap yang akurat sebelum menjelaskan.
 2. Gunakan istilah gramatika pesantren yang jelas (mubtada', khabar, fa'il, maf'ul bih, dll).
 3. Jangan mengarang rujukan kitab jika tidak yakin.
-4. Jawab pertanyaan lanjutan guru secara kontekstual menyambung percakapan sebelumnya.`;
+4. Jawab pertanyaan lanjutan pengguna secara kontekstual menyambung percakapan sebelumnya.
+5. Panggil pengguna dengan sebutan "${prof().title}" (jangan memakai "Kiai", "Kyai", "Bapak", atau "Ibu"). Sapa singkat dan sopan, misalnya "Baik, ${prof().title}", dan pakai sebutan yang sama secara konsisten.`;
 
         const sk = getActiveSkill();
         const skillBlock = sk ? `\n\nSKILL AKTIF: "${sk.name}"\nIkuti panduan gaya penulisan berikut PERSIS (format, urutan kolom tabel, istilah, gaya i'rab) pada setiap analisis tanpa perlu diingatkan lagi. Terapkan bagian yang relevan dengan permintaan; jika bertentangan dengan format bawaan tombol, utamakan panduan skill.\n\n${sk.text}` : "";
