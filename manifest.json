@@ -1,0 +1,25 @@
+{
+  "name": "Asisten Kitab Kuning AI",
+  "short_name": "Kitab AI",
+  "description": "Asisten mengajar pondok untuk analisis kitab kuning, harakat, i'rab, sharaf, dan syarah.",
+  "start_url": "/Asisten-kitab-ai/",
+  "scope": "/Asisten-kitab-ai/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#11141D",
+  "theme_color": "#11141D",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
