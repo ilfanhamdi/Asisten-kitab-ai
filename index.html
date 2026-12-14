@@ -132,7 +132,83 @@
       margin: 8px 0;
       color: #064e3b;
     }
+    /* ===== TEMA GAYA CLAUDE ===== */
+    :root { --bg:#faf9f5; --panel:#f5f4ed; --hover:#ece9de; --line:#e6e3d8; --ink:#141413; --mute:#6b6a64; --acc:#c96442; --acc2:#b5573a;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif; }
+    html, body { font-family: var(--sans) !important; background: var(--bg) !important; color: var(--ink) !important; -webkit-font-smoothing: antialiased; }
+    .bg-slate-50, .bg-slate-100 { background: var(--bg) !important; }
+    .text-slate-500, .text-slate-600 { color: var(--mute) !important; }
+    .text-slate-700, .text-slate-800 { color: var(--ink) !important; }
+    [class*="border-slate-"], [class*="border-emerald-"], [class*="border-sky-"], [class*="border-indigo-"], [class*="border-teal-"], [class*="border-cyan-"] { border-color: var(--line) !important; }
+    [class*="border-t-emerald"] { border-top-color: var(--acc) !important; }
+    [class*="bg-emerald-50"], [class*="bg-sky-50"], [class*="bg-indigo-50"], [class*="bg-teal-50"], [class*="bg-cyan-50"] { background: var(--panel) !important; }
+    [class*="text-emerald-"], [class*="text-sky-"], [class*="text-indigo-"], [class*="text-teal-"], [class*="text-cyan-"] { color: var(--ink) !important; }
+    [class*="hover:bg-emerald-50"]:hover, [class*="hover:bg-emerald-100"]:hover, [class*="hover:bg-sky-100"]:hover, [class*="hover:bg-indigo-100"]:hover, [class*="hover:bg-teal-100"]:hover, [class*="hover:bg-cyan-100"]:hover, [class*="hover:bg-slate-"]:hover { background: var(--hover) !important; }
+    [class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="bg-indigo-7"], [class*="bg-sky-7"], [class*="bg-amber-6"] { background: var(--acc) !important; color: #fff !important; }
+    [class*="hover:bg-emerald-8"]:hover, [class*="hover:bg-indigo-8"]:hover, [class*="hover:bg-sky-8"]:hover, [class*="hover:bg-amber-7"]:hover { background: var(--acc2) !important; }
+    .brand-mark { background: var(--acc); color: #fff; border-radius: 10px; }
+    #sidebar { background: var(--panel) !important; color: var(--ink) !important; border-right: 1px solid var(--line); }
+    #sidebar .text-white, #sidebar [class*="text-emerald-"] { color: var(--ink) !important; }
+    #sidebar [class*="text-amber"] { color: var(--acc) !important; }
+    #sidebar [class*="bg-emerald-9"] { background: #fff !important; }
+    #sidebar .font-bold { font-family: var(--serif); font-weight: 600; }
+    #sidebar input { background: #fff !important; color: var(--ink) !important; }
+    #sidebar input::placeholder { color: #9a978c !important; }
+    #sidebar #btnNewChat { color: #fff !important; border-radius: 10px; }
+    .chat-history-item { color: var(--ink); }
+    .chat-history-item.is-active { background: var(--hover); }
+    .hist-idle:hover { background: #efede4; }
+    #sidebarBackdrop { background: rgba(20,20,19,.35) !important; }
+    header { background: var(--bg) !important; border-bottom: 1px solid var(--line) !important; box-shadow: none !important; }
+    #currentChatTitle { font-family: var(--serif); font-weight: 500 !important; font-size: 1.05rem; color: var(--ink) !important; }
+    #moreDropdown { width: 16rem !important; background: #fff !important; border: 1px solid var(--line) !important; border-radius: 14px !important; box-shadow: 0 10px 32px rgba(20,20,19,.14) !important; font-size: 14px !important; padding: 6px !important; }
+    #moreDropdown button { border-radius: 8px; padding: 10px 12px !important; color: var(--ink) !important; font-weight: 400 !important; background: transparent; }
+    #moreDropdown button:hover { background: var(--panel) !important; }
+    #moreDropdown #menuDeleteChat { color: #b3261e !important; }
+    #moreDropdown #keyCountBadge { background: var(--acc) !important; color: #fff !important; padding: 1px 7px !important; }
+    .menu-sep { height: 1px; background: var(--line); margin: 5px 4px; }
+    #welcomeScreen h2 { font-family: var(--serif); font-weight: 500 !important; font-size: 1.9rem !important; letter-spacing: -.01em; }
+    #welcomeScreen .sample-prompt-btn { background: #fff !important; border-radius: 14px !important; }
+    #messagesList { max-width: 44rem !important; }
+    .user-msg { background: #f0eee6; color: var(--ink); border-radius: 18px; padding: 10px 16px; font-size: 15.5px; }
+    .user-msg .mode-badge { display: inline-block; font-size: 11px; color: var(--mute); margin-bottom: 4px; }
+    .user-img { border: 1px solid var(--line); }
+    .btn-edit-msg, .btn-copy-msg { color: var(--mute) !important; font-size: 12px; background: transparent !important; }
+    .btn-edit-msg:hover, .btn-copy-msg:hover { color: var(--ink) !important; }
+    .ai-msg { width: 100%; padding: 2px 2px 4px; }
+    .ai-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--mute); }
+    .prose-kitab { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.75; color: var(--ink) !important; }
+    .prose-kitab p { margin-bottom: .9rem; line-height: 1.75; }
+    .prose-kitab h1, .prose-kitab h2, .prose-kitab h3 { font-family: var(--serif); color: var(--ink); font-weight: 600; font-size: 1.1rem; margin: 1.3rem 0 .5rem; }
+    .prose-kitab strong { font-weight: 600; }
+    .prose-kitab a { color: var(--acc); text-decoration: underline; }
+    .prose-kitab table { font-family: var(--sans); font-size: .875rem; border: 1px solid var(--line); border-radius: 10px; }
+    .prose-kitab th { background: var(--panel); color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--line); }
+    .prose-kitab td { border-bottom: 1px solid var(--line); }
+    .prose-kitab tr:nth-child(even) { background: var(--bg); }
+    .arabic-highlight { background: var(--panel); color: var(--ink); border-right: 3px solid var(--acc); }
+    #typingIndicator > div { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+    #composer { background: var(--bg); }
+    .composer-box { background: #fff; border: 1px solid #dcd9cc; border-radius: 22px; box-shadow: 0 1px 3px rgba(20,20,19,.05); }
+    .composer-box:focus-within { border-color: #c9c5b4; box-shadow: 0 0 0 3px rgba(201,100,66,.12); }
+    .composer-box .border-t { border-top: 0 !important; }
+    #promptInput { font-size: 16px; }
+    .composer-box label, .composer-box button:not(#btnSendMain) { background: transparent !important; border-color: transparent !important; color: var(--mute) !important; border-radius: 10px; }
+    .composer-box label:hover, .composer-box button:not(#btnSendMain):hover { background: var(--panel) !important; color: var(--ink) !important; }
+    #btnSendMain { border-radius: 12px !important; padding: 7px 14px !important; }
+    .quick-mode-btn { background: transparent !important; color: var(--mute) !important; border: 1px solid var(--line) !important; font-weight: 500 !important; font-size: 13px !important; padding: 7px 14px !important; }
+    .quick-mode-btn:hover { background: #fff !important; color: var(--ink) !important; }
+    #btnSkillChip, #btnMcpChip { background: #fff !important; font-weight: 500 !important; }
+    #skillPopup { border-color: var(--line) !important; background: #fff; }
+    :is(#settingsModal,#skillModal,#mcpModal,#profileModal) > div { border-radius: 18px !important; border-color: var(--line) !important; }
+    :is(#settingsModal,#skillModal,#mcpModal) div[class*="shrink-0"][class*="text-white"] { background: var(--panel) !important; color: var(--ink) !important; border-bottom: 1px solid var(--line); }
+    :is(#settingsModal,#skillModal,#mcpModal) div[class*="shrink-0"][class*="text-white"] h3 { font-family: var(--serif); font-weight: 600; }
+    :is(#settingsModal,#skillModal,#mcpModal) div[class*="shrink-0"][class*="text-white"] p, :is(#settingsModal,#skillModal,#mcpModal) div[class*="shrink-0"][class*="text-white"] button { color: var(--mute) !important; }
+    :is(#settingsModal,#skillModal,#mcpModal,#profileModal) input:focus, :is(#settingsModal,#skillModal,#mcpModal) textarea:focus, #settingsModal select:focus { border-color: var(--acc) !important; }
+    #profileModal h3 { font-family: var(--serif); font-weight: 600; }
   </style>
+<meta name="theme-color" content="#faf9f5">
 </head>
 <body>
   <script>
@@ -152,7 +228,7 @@
       <!-- Sidebar Header -->
       <div class="p-4 border-b border-emerald-900 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-arab text-lg font-bold text-white border border-emerald-400">
+          <div class="brand-mark w-8 h-8 flex items-center justify-center font-arab text-lg font-bold">
             ق
           </div>
           <div>
@@ -233,13 +309,6 @@
 
         <!-- Tombol Kanan: Pengaturan API & Menu Titik Tiga -->
         <div class="flex items-center gap-1.5 shrink-0 relative">
-          <button type="button" id="btnOpenMcp" class="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition" title="Sambungan MCP">🔌</button>
-          <button type="button" id="btnOpenSkills" class="flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">🧩<span class="hidden sm:inline"> Skill</span></button>
-          <button type="button" id="btnOpenSettings" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
-            <span>⚙️ API Key</span>
-            <span id="keyCountBadge" class="bg-emerald-700 text-white font-bold px-1.5 py-0.2 rounded-full text-[10px]">0</span>
-          </button>
-
           <!-- Tombol Titik Tiga (Opsi Sesi) -->
           <div class="relative">
             <button type="button" id="btnMoreMenu" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition" aria-label="Opsi lainnya">
@@ -251,20 +320,24 @@
             <!-- Dropdown Menu Titik Tiga -->
             <div id="moreDropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-xs">
               <button type="button" id="menuNewChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
-                <span>➕</span> Percakapan Baru
+                Percakapan Baru
               </button>
               <button type="button" id="menuRenameChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
-                <span>✏️</span> Ganti Judul Chat
+                Ganti Judul Chat
               </button>
               <button type="button" id="menuExportChat" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
-                <span>📋</span> Salin Seluruh Obrolan
+                Salin Seluruh Obrolan
               </button>
+              <div class="menu-sep"></div>
+              <button type="button" id="btnOpenMcp" class="w-full text-left px-3.5 py-2 flex items-center gap-2 font-medium">Sambungan MCP (kitab rujukan)</button>
+              <button type="button" id="btnOpenSkills" class="w-full text-left px-3.5 py-2 flex items-center gap-2 font-medium">Skill gaya penulisan</button>
+              <button type="button" id="btnOpenSettings" class="w-full text-left px-3.5 py-2 flex items-center gap-2 font-medium"><span>API Key</span><span id="keyCountBadge" class="ml-auto bg-emerald-700 text-white font-bold px-1.5 rounded-full text-[10px]">0</span></button>
               <button type="button" id="menuProfile" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-700 font-medium">
-                <span>👤</span> Ganti Profil
+                Ganti Profil
               </button>
-              <div class="border-t border-slate-100 my-1"></div>
+              <div class="menu-sep"></div>
               <button type="button" id="menuDeleteChat" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 flex items-center gap-2 text-rose-600 font-medium">
-                <span>🗑️</span> Hapus Obrolan Ini
+                Hapus Obrolan Ini
               </button>
             </div>
           </div>
@@ -276,7 +349,7 @@
         
         <!-- Tampilan Selamat Datang (Muncul saat chat kosong) -->
         <div id="welcomeScreen" class="max-w-xl mx-auto my-6 text-center space-y-4">
-          <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white font-arab text-3xl font-bold flex items-center justify-center mx-auto shadow-md">
+          <div class="brand-mark w-14 h-14 font-arab text-3xl font-bold flex items-center justify-center mx-auto">
             ق
           </div>
           <div>
@@ -325,7 +398,7 @@
       </div>
 
       <!-- AREA INPUT BAWAH (COMPOSER SEPERTI GEMINI / CHATGPT) -->
-      <div class="bg-white border-t border-slate-200 px-3 sm:px-5 pt-2.5 pb-3 shrink-0 z-20">
+      <div id="composer" class="px-3 sm:px-5 pt-2.5 pb-3 shrink-0 z-20">
         <div class="max-w-3xl mx-auto space-y-2">
 
           <!-- Banner Mode Edit Prompt (Muncul saat mengedit pesan lama) -->
@@ -345,7 +418,7 @@
           <button type="button" id="btnMcpChip" class="hidden inline-flex items-center gap-1 bg-sky-50 border border-sky-300 text-sky-900 px-2.5 py-1 rounded-full text-xs font-semibold"></button></div>
           <div id="skillPopup" class="hidden shadow-md"></div>
           <!-- Kotak Input Utama -->
-          <div class="bg-slate-50 border border-slate-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-2xl p-2 transition">
+          <div class="composer-box p-2 transition">
             <textarea id="promptInput" dir="auto" rows="2"
               class="w-full bg-transparent resize-none outline-none text-sm sm:text-base px-2 py-1 max-h-40 leading-relaxed"
               placeholder="Ketik pertanyaan atau tempel teks Arab di sini..."></textarea>
@@ -384,19 +457,19 @@
           <!-- 4 PILIHAN TOMBOL CEPAT (BISA DIGESER HORIZONTAL & DIKLIK LANCAR) -->
           <div class="chip-scroll" id="quickModesBar">
             <button type="button" class="chip-btn quick-mode-btn bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="harakat_terjemah">
-              📖 Harakat & Terjemah
+              Harakat & Terjemah
             </button>
             <button type="button" class="chip-btn quick-mode-btn bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-900 border border-teal-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="irab_tabel">
-              📊 I'rab Tabel
+              I'rab Tabel
             </button>
             <button type="button" class="chip-btn quick-mode-btn bg-cyan-50 hover:bg-cyan-100 active:bg-cyan-200 text-cyan-900 border border-cyan-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="sharaf_tashrif">
-              🔤 Bedah Sharaf
+              Bedah Sharaf
             </button>
             <button type="button" class="chip-btn quick-mode-btn bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-900 border border-indigo-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="balaghah_syarah">
-              💡 Maksud & Syarah
+              Maksud & Syarah
             </button>
             <button type="button" class="chip-btn quick-mode-btn bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="cari_rujukan">
-              🔎 Cari Rujukan
+              Cari Rujukan
             </button>
           </div>
 
@@ -518,7 +591,9 @@
       <div class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
         <div id="mcpList" class="space-y-1.5"></div>
         <div class="border-t border-slate-200 pt-3 space-y-2">
-          <div class="font-bold text-slate-700">Tambah Server MCP</div>
+          <div class="font-bold text-slate-700">Alamat API Turath (opsional)</div>
+          <input type="url" id="turathBase" placeholder="Kosongkan = https://api.turath.io/ (isi alamat Worker bila kena CORS)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <div class="font-bold text-slate-700 pt-2">Tambah Server MCP</div>
           <input type="text" id="mcpName" placeholder="Nama, mis. Syamilah" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
           <input type="url" id="mcpUrl" placeholder="https://.../mcp" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
           <input type="password" id="mcpToken" placeholder="Token / API key (opsional)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
@@ -856,6 +931,7 @@
           S.set("kitab_profile", b.getAttribute("data-g"));
           $("profileModal").classList.add("hidden"); applyProfile();
         });
+        el.moreDropdown.addEventListener("click", e => { if (e.target.closest("button")) el.moreDropdown.classList.add("hidden"); });
         $("btnCloseProfile").addEventListener("click", () => $("profileModal").classList.add("hidden"));
         $("menuProfile").addEventListener("click", () => { el.moreDropdown.classList.add("hidden"); $("profileModal").classList.remove("hidden"); });
         $("btnProfileWelcome").addEventListener("click", () => $("profileModal").classList.remove("hidden"));
@@ -863,22 +939,53 @@
 
       // ===== MCP =====
       const mcpOn = () => S.get("kitab_mcp_on") !== "0";
-      function loadMcp() { mcpServers = J("kitab_mcp", []); renderMcpList(); renderMcpChip(); }
+      function loadMcp() { $("turathBase").value = S.get("kitab_turath_base") || ""; mcpServers = J("kitab_mcp", []); renderMcpList(); renderMcpChip(); }
       function saveMcp() {
         S.set("kitab_mcp", JSON.stringify(mcpServers.map(x => ({ id: x.id, name: x.name, url: x.url, token: x.token, enabled: x.enabled, tools: x.tools }))));
         renderMcpList(); renderMcpChip();
       }
       function renderMcpChip() {
         const b = $("btnMcpChip");
-        b.classList.toggle("hidden", mcpServers.length === 0);
+        b.classList.toggle("hidden", mcpServers.length === 0 && !turathOn());
         b.textContent = "🔌 Rujukan: " + (mcpOn() ? "ON" : "OFF");
       }
       function renderMcpList() {
-        $("mcpList").innerHTML = mcpServers.length === 0 ? '<div class="text-slate-500">Belum ada server MCP.</div>'
+        $("mcpList").innerHTML = turathRow() + (mcpServers.length === 0 ? '<div class="text-slate-500">Belum ada server MCP tambahan.</div>'
           : mcpServers.map(x => `<div class="border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
               <div class="min-w-0"><div class="font-semibold text-slate-700 truncate">${x.enabled ? "🟢" : "⚪"} ${escapeHtml(x.name)}</div>
               <div class="text-[11px] text-slate-500 truncate">${escapeHtml(x.url)} • ${(x.tools || []).length} tool</div></div>
-              <span class="shrink-0"><button type="button" class="mc-tog px-1.5" data-id="${x.id}" title="Aktif/nonaktif">⏯️</button><button type="button" class="mc-ref px-1.5" data-id="${x.id}" title="Muat ulang tool">🔄</button><button type="button" class="mc-del px-1.5" data-id="${x.id}" title="Hapus">🗑️</button></span></div>`).join("");
+              <span class="shrink-0"><button type="button" class="mc-tog px-1.5" data-id="${x.id}" title="Aktif/nonaktif">⏯️</button><button type="button" class="mc-ref px-1.5" data-id="${x.id}" title="Muat ulang tool">🔄</button><button type="button" class="mc-del px-1.5" data-id="${x.id}" title="Hapus">🗑️</button></span></div>`).join(""));
+      }
+      const turathOn = () => S.get("kitab_turath_on") !== "0";
+      function turathRow() {
+        return `<div class="border border-emerald-200 bg-emerald-50 rounded-lg px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-semibold text-slate-700">${turathOn() ? "🟢" : "⚪"} 📗 Turath.io (API langsung, bawaan)</div><div class="text-[11px] text-slate-500">cari ibarat, baca halaman, info kitab, penulis</div></div><button type="button" class="mc-turath px-1.5" title="Aktif/nonaktif">⏯️</button></div>`;
+      }
+      const TURATH_DECLS = [
+        { name: "turath_search", description: "[Turath.io] Cari ibarat/kata (teks Arab) di ribuan kitab klasik. Hasil berisi kitab dan potongan teks.", parameters: { type: "object", properties: { query: { type: "string", description: "Kata atau ibarat Arab yang dicari" }, book_id: { type: "integer", description: "Batasi ke satu kitab (opsional)" }, author_id: { type: "integer", description: "Batasi ke satu penulis (opsional)" }, category_id: { type: "integer", description: "Batasi ke satu kategori (opsional)" }, results_page: { type: "integer", description: "Halaman hasil pencarian (opsional)" } }, required: ["query"] } },
+        { name: "turath_get_page", description: "[Turath.io] Ambil teks satu halaman kitab dari nomor kitab dan nomor halaman cetak.", parameters: { type: "object", properties: { book_id: { type: "integer" }, page: { type: "integer", description: "Nomor halaman cetak" } }, required: ["book_id", "page"] } },
+        { name: "turath_get_book_info", description: "[Turath.io] Info kitab: judul, daftar bab, dan peta halaman.", parameters: { type: "object", properties: { book_id: { type: "integer" } }, required: ["book_id"] } },
+        { name: "turath_get_author", description: "[Turath.io] Biografi dan data penulis kitab.", parameters: { type: "object", properties: { author_id: { type: "integer" } }, required: ["author_id"] } }
+      ];
+      async function turathCall(tool, a) {
+        const base = (S.get("kitab_turath_base") || "https://api.turath.io/").replace(/\/*$/, "/");
+        const P = { ver: 3 }; let path;
+        if (tool === "turath_search") {
+          if (!a.query) throw new Error("Kata pencarian kosong.");
+          path = "search"; P.q = a.query; P.book = a.book_id; P.author = a.author_id; P.cat_id = a.category_id; P.pg = a.results_page;
+        } else if (tool === "turath_get_page") { path = "page"; P.book_id = a.book_id; P.pg = a.page; }
+        else if (tool === "turath_get_book_info") { path = "book"; P.id = a.book_id; P.include = "indexes"; }
+        else if (tool === "turath_get_author") { path = "author"; P.id = a.author_id; }
+        else throw new Error("Alat Turath tidak dikenal.");
+        const url = new URL(path, base);
+        for (const k in P) if (P[k] !== undefined && P[k] !== "") url.searchParams.set(k, P[k]);
+        let r;
+        try { r = await fetch(url, { headers: { Accept: "application/json" } }); }
+        catch (e) { throw new Error("Tidak bisa terhubung ke API Turath (kemungkinan CORS). Isi alamat Worker di kolom Alamat API Turath."); }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const raw = await r.text(), ids = [];
+        try { (function walk(o) { if (ids.length >= 8 || !o || typeof o !== "object") return; for (const k in o) { const v = o[k]; if ((k === "book_id" || k === "bookId") && /^\d+$/.test(String(v))) { if (!ids.includes(String(v))) ids.push(String(v)); } else if (v && typeof v === "object") walk(v); } })(JSON.parse(raw)); } catch (e) {}
+        if (a.book_id && !ids.includes(String(a.book_id))) ids.unshift(String(a.book_id));
+        return raw.slice(0, 11000) + (ids.length ? "\n\nTautan kitab:\n" + ids.map(i => "https://app.turath.io/book/" + i).join("\n") : "");
       }
       async function mcpRpc(srv, method, params, isNotif) {
         const h = { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" };
@@ -926,6 +1033,7 @@
       function buildMcpDecls() {
         mcpToolMap = {}; const decls = [];
         if (!mcpOn()) return decls;
+        if (turathOn()) TURATH_DECLS.forEach(d => { mcpToolMap[d.name] = { builtin: "turath", tool: d.name }; decls.push(d); });
         mcpServers.forEach((srv, si) => {
           if (!srv.enabled) return;
           (srv.tools || []).forEach(t => {
@@ -951,6 +1059,15 @@
         mcpHits = mcpHits.filter(t => Date.now() - t < 60000);
         if (mcpHits.length >= 15) return { text: "Batas permintaan ke server MCP per menit tercapai. Minta pengguna menunggu satu menit lalu coba lagi.", isError: true };
         mcpHits.push(Date.now());
+        if (m.builtin === "turath") {
+          let text;
+          try { text = await turathCall(m.tool, args || {}); } catch (e) { return { text: "Gagal memanggil Turath: " + e.message, isError: true }; }
+          const c = J("kitab_mcp_cache", {}); c[ck] = { t: Date.now(), text: text.slice(0, 12000) };
+          const ks = Object.keys(c).sort((a, b) => c[a].t - c[b].t);
+          while (ks.length > 30) delete c[ks.shift()];
+          S.set("kitab_mcp_cache", JSON.stringify(c));
+          return { text, isError: false };
+        }
         const call = async () => { if (!srv._ready) await mcpConnect(srv); return mcpRpc(srv, "tools/call", { name: m.tool, arguments: args || {} }); };
         let res; try { res = await call(); } catch (e) { srv._ready = false; res = await call(); }
         const text = (res.content || []).map(c => c.type === "text" ? c.text : (c.uri || "")).filter(Boolean).join("\n") || JSON.stringify(res.structuredContent || {});
@@ -964,6 +1081,7 @@
         return out;
       }
       function bindMcpEvents() {
+        $("turathBase").addEventListener("change", e => S.set("kitab_turath_base", e.target.value.trim()));
         const open = () => { renderMcpList(); $("mcpModal").classList.remove("hidden"); };
         $("btnOpenMcp").addEventListener("click", open);
         $("btnCloseMcp").addEventListener("click", () => $("mcpModal").classList.add("hidden"));
@@ -983,6 +1101,7 @@
         });
         $("mcpList").addEventListener("click", async (e) => {
           const b = e.target.closest("button"); if (!b) return;
+          if (b.classList.contains("mc-turath")) { S.set("kitab_turath_on", turathOn() ? "0" : "1"); renderMcpList(); renderMcpChip(); return; }
           const id = b.getAttribute("data-id"), srv = mcpServers.find(x => x.id === id); if (!srv) return;
           if (b.classList.contains("mc-del")) { if (confirm("Hapus server MCP ini?")) { mcpServers = mcpServers.filter(x => x.id !== id); saveMcp(); } }
           else if (b.classList.contains("mc-tog")) { srv.enabled = !srv.enabled; saveMcp(); }
@@ -1327,11 +1446,11 @@ ${m.text}`;
 
         el.chatHistoryList.innerHTML = filtered.map(c => {
           const isActive = c.id === activeChatId;
-          const bgClass = isActive ? "bg-emerald-800 text-white font-semibold" : "text-emerald-200 hover:bg-emerald-900/60";
+          const bgClass = isActive ? "is-active font-semibold" : "hist-idle";
           return `
             <div class="chat-history-item group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs transition ${bgClass}" data-id="${c.id}">
               <span class="truncate pr-2">${escapeHtml(c.title)}</span>
-              <button type="button" class="btn-del-history opacity-70 hover:opacity-100 text-emerald-300 hover:text-rose-300 px-1" data-id="${c.id}" title="Hapus">×</button>
+              <button type="button" class="btn-del-history opacity-60 hover:opacity-100 text-slate-500 hover:text-rose-600 px-1" data-id="${c.id}" title="Hapus">×</button>
             </div>
           `;
         }).join("");
@@ -1354,22 +1473,22 @@ ${m.text}`;
         el.messagesList.innerHTML = chat.messages.map((msg, idx) => {
           if (msg.role === "user") {
             const imgHtml = msg.imageDataUrl
-              ? `<img src="${msg.imageDataUrl}" alt="Lampiran Kitab" class="max-h-44 rounded-lg mb-2 border border-emerald-500/40" />`
+              ? `<img src="${msg.imageDataUrl}" alt="Lampiran Kitab" class="max-h-44 rounded-lg mb-2 user-img" />`
               : "";
             const modeBadge = msg.modeLabel
-              ? `<div class="inline-block bg-emerald-900/40 text-emerald-100 text-[10px] font-semibold px-2 py-0.5 rounded mb-1">${escapeHtml(msg.modeLabel)}</div>`
+              ? `<div class="mode-badge">${escapeHtml(msg.modeLabel)}</div>`
               : "";
             return `
               <div class="flex flex-col items-end">
                 <div class="text-[10px] text-slate-500 px-1 mb-0.5">${prof().icon} ${prof().title}</div>
-                <div class="max-w-[88%] sm:max-w-[78%] bg-emerald-700 text-white rounded-2xl rounded-tr-xs px-4 py-3 shadow-xs">
+                <div class="user-msg max-w-[88%] sm:max-w-[78%]">
                   ${modeBadge}
                   ${imgHtml}
                   <div dir="auto" class="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.text)}</div>
                 </div>
                 <div class="flex items-center gap-2 mt-1 px-1">
                   <button type="button" class="btn-edit-msg text-[11px] text-slate-500 hover:text-emerald-700 font-medium" data-idx="${idx}">
-                    ✏️ Edit Prompt
+                    Edit
                   </button>
                 </div>
               </div>
@@ -1378,21 +1497,10 @@ ${m.text}`;
             const renderedHtml = formatMarkdownWithArabic(msg.text);
             const keyInfo = msg.usedKeySlot ? `Kunci #${msg.usedKeySlot}` : "Gemini AI";
             return `
-              <div class="flex flex-col items-start">
-                <div class="w-full bg-white border border-slate-200 rounded-2xl rounded-tl-xs px-4 py-3.5 shadow-2xs">
-                  <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-5 h-5 rounded-md bg-emerald-700 text-white font-arab text-xs flex items-center justify-center font-bold">ق</span>
-                      <span class="text-xs font-bold text-slate-700">Asisten Kitab AI</span>
-                      <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded-full">${keyInfo}</span>
-                    </div>
-                    <button type="button" class="btn-copy-msg text-xs text-slate-500 hover:text-emerald-700 font-medium" data-idx="${idx}">
-                      📋 Salin
-                    </button>
-                  </div>
-                  <div class="prose-kitab text-sm sm:text-base text-slate-800">${renderedHtml}</div>
-                  ${msg.sources && msg.sources.length ? `<div class="mt-3 pt-2 border-t border-slate-100 text-xs"><div class="font-bold text-slate-600 mb-1">📚 Sumber rujukan (MCP): buka &amp; cek halaman aslinya sebelum dikutip</div>${msg.sources.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block truncate text-emerald-700 underline">${escapeHtml(u)}</a>`).join("")}</div>` : ""}
-                </div>
+              <div class="ai-msg">
+                <div class="prose-kitab">${renderedHtml}</div>
+                ${msg.sources && msg.sources.length ? `<div class="mt-3 pt-2 border-t border-slate-100 text-xs"><div class="font-bold text-slate-600 mb-1">📚 Sumber rujukan (MCP): buka &amp; cek halaman aslinya sebelum dikutip</div>${msg.sources.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block truncate text-emerald-700 underline">${escapeHtml(u)}</a>`).join("")}</div>` : ""}
+                <div class="ai-actions"><button type="button" class="btn-copy-msg" data-idx="${idx}">Salin</button><span>${keyInfo}</span></div>
               </div>
             `;
           }
@@ -1556,8 +1664,8 @@ Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak di
       // Kirim Pesan & Panggil Gemini API
       async function handleSend(mode) {
         if (isProcessing) return;
-        if (mode === "cari_rujukan" && !(mcpOn() && mcpServers.some(x => x.enabled && (x.tools || []).length))) {
-          alert("Belum ada server MCP aktif. Tambahkan lewat tombol 🔌 dan pastikan label Rujukan: ON.");
+        if (mode === "cari_rujukan" && !(mcpOn() && (turathOn() || mcpServers.some(x => x.enabled && (x.tools || []).length)))) {
+          alert("Belum ada sumber rujukan aktif. Aktifkan Turath atau tambah server lewat tombol 🔌, dan pastikan label Rujukan: ON.");
           return;
         }
 
@@ -1676,7 +1784,7 @@ Aturan Wajib:
         mcpDecls = buildMcpDecls();
         if (mcpDecls.length) {
           payload.tools = [{ functionDeclarations: mcpDecls }];
-          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (MCP). Saat menganalisis ibarat atau ditanya rujukan, cari teks aslinya dengan tool, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang.";
+          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (MCP). Saat menganalisis ibarat atau ditanya rujukan, cari teks aslinya dengan tool, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
         }
         isProcessing = true;
         el.typingIndicator.classList.remove("hidden");
