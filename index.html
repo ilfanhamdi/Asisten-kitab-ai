@@ -983,7 +983,7 @@
         catch (e) { throw new Error("Tidak bisa terhubung ke API Turath (kemungkinan CORS). Isi alamat Worker di kolom Alamat API Turath."); }
         if (!r.ok) throw new Error("HTTP " + r.status);
         const raw = await r.text(), ids = [];
-        try { (function walk(o) { if (ids.length >= 8 || !o || typeof o !== "object") return; for (const k in o) { const v = o[k]; if ((k === "book_id" || k === "bookId") && /^\d+$/.test(String(v))) { if (!ids.includes(String(v))) ids.push(String(v)); } else if (v && typeof v === "object") walk(v); } })(JSON.parse(raw)); } catch (e) {}
+        try { (function walk(o) { if (ids.length >= 8 || !o || typeof o !== "object") return; for (const k in o) { const v = o[k]; if ((k === "book_id" || k === "bookId" || k === "id") && /^\d+$/.test(String(v))) { if (!ids.includes(String(v))) ids.push(String(v)); } else if (v && typeof v === "object") walk(v); } })(JSON.parse(raw)); } catch (e) {}
         if (a.book_id && !ids.includes(String(a.book_id))) ids.unshift(String(a.book_id));
         return raw.slice(0, 11000) + (ids.length ? "\n\nTautan kitab:\n" + ids.map(i => "https://app.turath.io/book/" + i).join("\n") : "");
       }
@@ -1661,6 +1661,57 @@ Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak di
         }
       }
 
+            // Normalisasi Teks Arab & Penyaring Tautan Rujukan (Turath + Shamela)
+      function normalizeArabicRef(str = "") {
+        return String(str)
+          .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+          .replace(/[إأآا]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ة/g, "ه")
+          .replace(/[^\u0621-\u064A\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function filterRelevantSources(urls, queryText, toolTexts = []) {
+        const cleanQuery = normalizeArabicRef(queryText);
+        const combinedCorpus = normalizeArabicRef(toolTexts.join(" "));
+        const wantsAjrumiyah = /اجرومية|الاجرومية|ajrumiyah|jurumiyah/i.test(queryText + " " + cleanQuery);
+        const uniqueUrls = [...new Set((urls || []).filter(u => /^https?:\/\//i.test(u)))];
+
+        const scored = uniqueUrls.map(url => {
+          let score = 0;
+          const lowerUrl = url.toLowerCase();
+          if (lowerUrl.includes("turath.io")) score += 3;
+          if (lowerUrl.includes("shamela.ws")) score += 3;
+          if (wantsAjrumiyah && /(اجرومية|الاجرومية|ابن اجروم)/.test(combinedCorpus)) score += 5;
+          const words = cleanQuery.split(" ").filter(w => w.length >= 2);
+          const matchedWords = words.filter(w => combinedCorpus.includes(w));
+          if (words.length > 0) score += Math.round((matchedWords.length / words.length) * 6);
+          return { url, score };
+        });
+
+        const turathLinks = scored
+          .filter(x => x.url.toLowerCase().includes("turath.io"))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map(x => x.url);
+
+        const shamelaLinks = scored
+          .filter(x => x.url.toLowerCase().includes("shamela.ws"))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map(x => x.url);
+
+        const others = scored
+          .filter(x => !x.url.toLowerCase().includes("turath.io") && !x.url.toLowerCase().includes("shamela.ws"))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 2)
+          .map(x => x.url);
+
+        return [...turathLinks, ...shamelaLinks, ...others].slice(0, 8);
+      }
+
       // Kirim Pesan & Panggil Gemini API
       async function handleSend(mode) {
         if (isProcessing) return;
@@ -1784,7 +1835,7 @@ Aturan Wajib:
         mcpDecls = buildMcpDecls();
         if (mcpDecls.length) {
           payload.tools = [{ functionDeclarations: mcpDecls }];
-          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (MCP). Saat menganalisis ibarat atau ditanya rujukan, cari teks aslinya dengan tool, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
+          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (Turath & MCP Shamela). Saat menganalisis ibarat atau ditanya rujukan, upayakan memeriksa kedua sumber (Turath dan Shamela) bila tersedia, cari teks aslinya dengan tool, utamakan kitab yang benar-benar memuat redaksi atau nama kitab yang dimaksud pengguna, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
         }
         isProcessing = true;
         el.typingIndicator.classList.remove("hidden");
@@ -1792,7 +1843,7 @@ Aturan Wajib:
 
         let success = false;
         let lastError = "";
-        const srcLinks = [], baseContents = payload.contents.slice();
+        const srcLinks = [], toolTexts = [], baseContents = payload.contents.slice();
 
         for (let i = 0; i < validKeys.length; i++) {
           const current = validKeys[i];
@@ -1800,7 +1851,7 @@ Aturan Wajib:
 
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${current.key}`;
-            payload.contents = baseContents.slice(); srcLinks.length = 0;
+            payload.contents = baseContents.slice(); srcLinks.length = 0; toolTexts.length = 0;
             const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -1834,6 +1885,7 @@ Aturan Wajib:
                 el.typingStatusText.textContent = `🔌 Mencari di kitab rujukan (${rounds})...`;
                 let out;
                 try { out = await runMcpTool(p.functionCall.name, p.functionCall.args); } catch (er) { out = { text: "Gagal memanggil tool: " + er.message, isError: true }; }
+                toolTexts.push(out.text || "");
                 (out.text.match(/https?:\/\/[^\s)\]"'<>,]+/g) || []).forEach(u => { if (!srcLinks.includes(u)) srcLinks.push(u); });
                 const body = out.text.slice(0, 12000);
                 resParts.push({ functionResponse: { name: p.functionCall.name, response: out.isError ? { error: body } : { result: body } } });
@@ -1855,7 +1907,7 @@ Aturan Wajib:
               role: "model",
               text: replyText,
               usedKeySlot: current.slot,
-              sources: srcLinks.slice(0, 8)
+              sources: filterRelevantSources(srcLinks, displayUserText, toolTexts)
             });
             chat.updatedAt = Date.now();
 
