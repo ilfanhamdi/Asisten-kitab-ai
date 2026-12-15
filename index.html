@@ -360,7 +360,7 @@
           </div>
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-slate-800">Asisten Kitab Kuning AI</h2>
-            <button type="button" id="btnProfileWelcome" class="mt-2 inline-flex items-center gap-2 bg-white border border-emerald-300 rounded-full px-3 py-1 text-sm font-semibold text-emerald-800" title="Ganti profil"><span id="welcomeIcon" class="text-xl"></span><span id="welcomeGreeting"></span><span class="text-xs text-slate-400">▾</span></button>
+            <button type="button" id="btnProfileWelcome" class="mt-2 inline-flex items-center gap-2 bg-white border border-emerald-300 rounded-full px-3 py-1 text-sm font-semibold text-emerald-800" title="Ganti profil"><span id="welcomeIcon" class="inline-flex" style="width:28px;height:28px"></span><span id="welcomeGreeting"></span><span class="text-xs text-slate-400">▾</span></button>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
               Ketik pertanyaan, tempel teks kitab gundul, atau foto halaman kitab di bawah. Anda bisa bertanya bebas atau memakai 4 tombol analisis cepat.
             </p>
@@ -413,10 +413,12 @@
             <button type="button" id="btnCancelEdit" class="text-amber-800 hover:text-amber-950 font-bold underline">Batal</button>
           </div>
 
+          <input type="text" id="kitabContext" placeholder="Konteks (opsional): nama kitab, fan, bab. Contoh: Fathul Qarib, fiqih, bab thaharah" class="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white" />
           <!-- Preview Gambar yang Akan Dikirim -->
           <div id="imagePreviewBox" class="hidden inline-flex items-center gap-2 bg-slate-100 border border-slate-300 px-2.5 py-1.5 rounded-xl">
             <img id="imagePreviewImg" src="" alt="Preview" class="w-10 h-10 object-cover rounded-lg" />
             <div class="text-xs max-w-[160px] truncate font-medium text-slate-700" id="imagePreviewName">foto-kitab.jpg</div>
+            <button type="button" id="btnReadImage" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-white border border-slate-300">📝 Baca teks</button>
             <button type="button" id="btnRemoveImage" class="w-5 h-5 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center hover:bg-rose-600">×</button>
           </div>
 
@@ -477,6 +479,7 @@
             <button type="button" class="chip-btn quick-mode-btn bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="cari_rujukan">
               Cari Rujukan
             </button>
+            <button type="button" class="chip-btn quick-mode-btn bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-900 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-semibold transition" data-mode="terjemah_harfiyah">📜 Terjemah Harfiyah</button>
           </div>
 
         </div>
@@ -620,10 +623,10 @@
       </div>
       <div class="grid grid-cols-2 gap-3">
         <button type="button" class="profile-pick border-2 border-emerald-200 hover:border-emerald-600 rounded-2xl p-4" data-g="male">
-          <div class="text-5xl">👳‍♂️</div><div class="font-bold text-sm text-emerald-900 mt-2">Ustadz</div>
+          <div class="avatar-slot mx-auto" data-g="male" style="width:84px;height:84px"></div><div class="font-bold text-sm text-emerald-900 mt-2">Ustadz</div>
         </button>
         <button type="button" class="profile-pick border-2 border-emerald-200 hover:border-emerald-600 rounded-2xl p-4" data-g="female">
-          <div class="text-5xl">🧕</div><div class="font-bold text-sm text-emerald-900 mt-2">Ustadzah</div>
+          <div class="avatar-slot mx-auto" data-g="female" style="width:84px;height:84px"></div><div class="font-bold text-sm text-emerald-900 mt-2">Ustadzah</div>
         </button>
       </div>
       <button type="button" id="btnCloseProfile" class="text-xs text-slate-500 underline">Tutup</button>
@@ -637,7 +640,7 @@
       const mem = {};
       const S = {
         get(k) { try { const v = window.localStorage.getItem(k); return v === null ? (k in mem ? mem[k] : null) : v; } catch (e) { return k in mem ? mem[k] : null; } },
-        set(k, v) { mem[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} }
+        set(k, v) { mem[k] = v; try { window.localStorage.setItem(k, v); } catch (e) { window.__lsFail = true; } }
       };
       const J = (k, d) => { try { const v = JSON.parse(S.get(k)); return v == null ? d : v; } catch (e) { return d; } };
       // Markdown cadangan bila CDN marked gagal dimuat
@@ -806,7 +809,7 @@
         document.getElementById("restoreFile").addEventListener("change", restoreData);
         bindSkillEvents();
         bindMcpEvents();
-        bindProfileEvents();
+        bindProfileEvents(); bindExtraEvents();
 
         // Input & Tombol Kirim
         el.btnSendMain.addEventListener("click", () => handleSend("free_chat"));
@@ -919,16 +922,107 @@
         reader.readAsText(file);
       }
 
+      // ===== PENYIMPANAN FOTO (IndexedDB) =====
+      const newImgId = () => "img_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const IDB = {
+        db: null,
+        open() { return new Promise(res => { try { const r = indexedDB.open("kitab_ai", 1); r.onupgradeneeded = () => r.result.createObjectStore("imgs"); r.onsuccess = () => { IDB.db = r.result; res(IDB.db); }; r.onerror = () => res(null); } catch (e) { res(null); } }); },
+        async put(id, v) { const db = IDB.db || await IDB.open(); if (!db) return; return new Promise(res => { try { const tx = db.transaction("imgs", "readwrite"); tx.objectStore("imgs").put(v, id); tx.oncomplete = tx.onerror = tx.onabort = () => res(); } catch (e) { res(); } }); },
+        async get(id) { const db = IDB.db || await IDB.open(); if (!db) return null; return new Promise(res => { try { const rq = db.transaction("imgs").objectStore("imgs").get(id); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); } catch (e) { res(null); } }); }
+      };
+      // Foto tidak lagi disimpan di localStorage: dipindah ke IndexedDB, di chat hanya tersimpan imageId
+      async function hydrateImages() {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+        let changed = false;
+        for (const c of chats) for (const m of (c.messages || [])) {
+          if (m.imageDataUrl && !m.imageId) { m.imageId = newImgId(); await IDB.put(m.imageId, m.imageDataUrl); changed = true; }
+          else if (m.imageId && !m.imageDataUrl) {
+            const u = await IDB.get(m.imageId);
+            if (u) { m.imageDataUrl = u; m.imageBase64 = u.split(",")[1]; m.imageMime = m.imageMime || "image/jpeg"; changed = true; }
+          }
+        }
+        if (changed) { saveChats(); renderActiveChat(); }
+      }
+
+      // ===== BACA TEKS DARI FOTO (tahap 1: transkripsi, guru koreksi dulu) =====
+      const TRANSCRIBE_PROMPT = "Salin teks Arab pada foto ini persis seperti tertulis, baris demi baris. Jangan menerjemahkan, jangan menganalisis, jangan memperbaiki, dan jangan menambah harakat yang tidak tampak di foto (kitab gundul tetap gundul); pertahankan harakat yang memang tampak. Huruf atau kata yang tidak jelas tulis [؟] tepat di posisinya, jangan menebak. Abaikan nomor halaman dan header. Jika ada catatan kaki (hamisy), pisahkan di bagian bawah dengan garis ---. Keluarkan hanya teksnya.";
+      async function readImageText() {
+        if (!pendingImageBase64) return;
+        const b = $("btnReadImage"), old = b.textContent;
+        b.disabled = true; b.textContent = "⏳ Membaca...";
+        try {
+          const out = await callGemini({ contents: [{ role: "user", parts: [{ text: TRANSCRIBE_PROMPT }, { inlineData: { mimeType: pendingImageMime, data: pendingImageBase64 } }] }], generationConfig: { temperature: 0 } });
+          el.promptInput.value = out.trim(); autoResizeTextarea(); el.promptInput.focus();
+          b.textContent = "✅ Periksa & koreksi";
+          setTimeout(() => { b.textContent = old; }, 4000);
+        } catch (e) { alert("Gagal membaca foto: " + e.message); b.textContent = old; }
+        finally { b.disabled = false; }
+      }
+      function bindExtraEvents() {
+        const b = $("btnReadImage"); if (b) b.addEventListener("click", readImageText);
+        const c = $("kitabContext"); if (c) { c.value = S.get("kitab_ctx") || ""; c.addEventListener("input", () => S.set("kitab_ctx", c.value)); }
+      }
+
       // ===== PROFIL =====
+      // Avatar SVG (ilustrasi flat) — dibulatkan lewat pembungkus border-radius
+      const AVATAR = {
+        male: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%" aria-hidden="true">
+<rect width="64" height="64" fill="#d7efe2"/>
+<circle cx="32" cy="64" r="30" fill="#bfe3d0" opacity=".55"/>
+<rect x="28" y="38" width="8" height="9" rx="3" fill="#e0ad82"/>
+<path d="M6 67 C6 51 17 44.5 32 44.5 C47 44.5 58 51 58 67Z" fill="#ffffff"/>
+<path d="M26.5 44.6 L32 55 L37.5 44.6Z" fill="#e2e8f0"/>
+<path d="M19 46.5 Q32 59 45 46.5 L49.5 51.5 Q32 66 14.5 51.5Z" fill="#0f766e"/>
+<path d="M19 46.5 Q32 59 45 46.5" fill="none" stroke="#14998d" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="21.7" cy="30" r="2.2" fill="#e0ad82"/><circle cx="42.3" cy="30" r="2.2" fill="#e0ad82"/>
+<ellipse cx="32" cy="29" rx="10" ry="11.5" fill="#f3cfa8"/>
+<path d="M22.2 30 C22.4 41.5 27 46.5 32 46.5 C37 46.5 41.6 41.5 41.8 30 C39.6 35.3 36.4 34.8 32 34.8 C27.6 34.8 24.4 35.3 22.2 30Z" fill="#3a302b"/>
+<path d="M26.6 34.6 Q29.5 32.6 32 34.1 Q34.5 32.6 37.4 34.6 Q34.5 36.2 32 35.1 Q29.5 36.2 26.6 34.6Z" fill="#3a302b"/>
+<path d="M28.6 38 Q32 40.4 35.4 38" fill="none" stroke="#f3cfa8" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M32 28 Q30.7 31.2 32.2 31.8" fill="none" stroke="#d9a67c" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="27.8" cy="27.6" r="1.4" fill="#2b2420"/><circle cx="36.2" cy="27.6" r="1.4" fill="#2b2420"/>
+<path d="M25.3 24.6 Q27.8 23.1 30.3 24.4" fill="none" stroke="#3a302b" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M33.7 24.4 Q36.2 23.1 38.7 24.6" fill="none" stroke="#3a302b" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M21 23.8 C20.6 15.2 25 12 32 12 C39 12 43.4 15.2 43 23.8 C38.2 21.4 25.8 21.4 21 23.8Z" fill="#1f2937"/>
+<path d="M21.1 22.4 C26 20.2 38 20.2 42.9 22.4" fill="none" stroke="#e0b84c" stroke-width="1.1" stroke-linecap="round"/>
+</svg>`,
+        female: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%" aria-hidden="true">
+<rect width="64" height="64" fill="#fde6dc"/>
+<circle cx="32" cy="64" r="30" fill="#f9cfc0" opacity=".55"/>
+<path d="M11 67 C9 40 15 11.5 32 11.5 C49 11.5 55 40 53 67Z" fill="#0f766e"/>
+<ellipse cx="32" cy="31" rx="11.3" ry="12" fill="#0b5f58"/>
+<ellipse cx="32" cy="31" rx="9.8" ry="10.5" fill="#f3cfa8"/>
+<path d="M21.6 28 C21.2 16 42.8 16 42.4 28 C39 23.5 25 23.5 21.6 28Z" fill="#0b5f58"/>
+<path d="M8 67 C8 51.5 19 43.2 32 43.2 C45 43.2 56 51.5 56 67Z" fill="#0f766e"/>
+<path d="M32 43.2 C28.5 50 24.5 57 20.5 67 L43.5 67 C39.5 57 35.5 50 32 43.2Z" fill="#17a093" opacity=".5"/>
+<path d="M13 56 C20 50 26 49 32 49" fill="none" stroke="#14998d" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+<path d="M51 56 C44 50 38 49 32 49" fill="none" stroke="#14998d" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+<circle cx="32" cy="49.5" r="1.7" fill="#e0b84c"/>
+<circle cx="24.6" cy="35" r="2.3" fill="#f2a9a0" opacity=".5"/><circle cx="39.4" cy="35" r="2.3" fill="#f2a9a0" opacity=".5"/>
+<path d="M32 30.2 Q30.9 33 32.2 33.6" fill="none" stroke="#d9a67c" stroke-width="1.1" stroke-linecap="round"/>
+<circle cx="28" cy="30.6" r="1.4" fill="#2b2420"/><circle cx="36" cy="30.6" r="1.4" fill="#2b2420"/>
+<path d="M26.1 29.2 Q24.9 28.6 24.4 29.4 M37.9 29.2 Q39.1 28.6 39.6 29.4" fill="none" stroke="#2b2420" stroke-width="1" stroke-linecap="round"/>
+<path d="M25.4 27.6 Q28 26.3 30.5 27.4 M33.5 27.4 Q36 26.3 38.6 27.6" fill="none" stroke="#5b4636" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M29 37 Q32 39.6 35 37" fill="none" stroke="#c0675b" stroke-width="1.5" stroke-linecap="round"/>
+</svg>`
+      };
+      function avatarHtml(g, size) {
+        const svg = AVATAR[g === "female" ? "female" : "male"];
+        return `<span style="display:inline-block;flex:none;width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;vertical-align:middle;box-shadow:0 0 0 2px rgba(0,0,0,.07)">${svg}</span>`;
+      }
+      function fillProfileAvatars() {
+        document.querySelectorAll(".avatar-slot").forEach(s => { s.innerHTML = avatarHtml(s.getAttribute("data-g"), 84); });
+      }
       const prof = () => {
         const g = S.get("kitab_profile");
-        return g === "female" ? { g, icon: "🧕", title: "Ustadzah" } : { g: g === "male" ? "male" : "", icon: "👳‍♂️", title: "Ustadz" };
+        return g === "female" ? { g, title: "Ustadzah" } : { g: g === "male" ? "male" : "", title: "Ustadz" };
       };
       function applyProfile() {
         const p = prof();
-        $("welcomeIcon").textContent = p.icon;
+        $("welcomeIcon").innerHTML = avatarHtml(p.g, 28);
+        fillProfileAvatars();
         $("welcomeGreeting").textContent = "Assalamu'alaikum, " + p.title;
-        try { renderActiveChat(); } catch (e) {}
+        try { renderActiveChat("keep"); } catch (e) {}
       }
       function loadProfile() { applyProfile(); if (!S.get("kitab_profile")) $("profileModal").classList.remove("hidden"); }
       function bindProfileEvents() {
@@ -1216,7 +1310,7 @@
               addUsageStats(d?.usageMetadata?.totalTokenCount || 0);
               if (t) return t;
               last = "Respons kosong dari AI.";
-            } else { last = d?.error?.message || ("HTTP " + r.status); if (r.status === 404) break; }
+            } else { last = d?.error?.message || ("HTTP " + r.status); if (r.status === 404 || (r.status === 400 && !/api key/i.test(last))) break; }
           } catch (e) { last = e.message; }
         }
         throw new Error(last);
@@ -1354,10 +1448,16 @@
         }
         renderChatHistory("");
         renderActiveChat();
+        hydrateImages();
       }
 
       function saveChats() {
-        S.set("kitab_chat_sessions", JSON.stringify(chats));
+        window.__lsFail = false;
+        S.set("kitab_chat_sessions", JSON.stringify(chats, (k, v) => (k === "imageBase64" || k === "imageDataUrl") ? undefined : v));
+        if (window.__lsFail && !window.__lsWarned) {
+          window.__lsWarned = true;
+          alert("Penyimpanan browser penuh, riwayat terbaru belum tersimpan permanen. Hapus beberapa percakapan lama atau buat cadangan lewat menu.");
+        }
       }
 
       function createNewChat(shouldSave = true) {
@@ -1462,7 +1562,7 @@ ${m.text}`;
         }).join("");
       }
 
-      function renderActiveChat() {
+      function renderActiveChat(mode) {
         const chat = getActiveChat();
         if (!chat) return;
 
@@ -1486,7 +1586,7 @@ ${m.text}`;
               : "";
             return `
               <div class="flex flex-col items-end">
-                <div class="text-[10px] text-slate-500 px-1 mb-0.5">${prof().icon} ${prof().title}</div>
+                <div class="text-[10px] text-slate-500 px-1 mb-0.5">${avatarHtml(prof().g, 20)} ${prof().title}</div>
                 <div class="user-msg max-w-[88%] sm:max-w-[78%]">
                   ${modeBadge}
                   ${imgHtml}
@@ -1512,13 +1612,27 @@ ${m.text}`;
           }
         }).join("");
 
-        scrollToBottom();
+        if (mode === "keep") return;            // render ulang tanpa menggeser posisi baca
+        if (mode === "ai") scrollToLastAi();    // balasan AI baru: mulai dari awal jawaban
+        else scrollToBottom();
       }
 
       function scrollToBottom() {
         setTimeout(() => {
           el.chatContainer.scrollTop = el.chatContainer.scrollHeight;
         }, 50);
+      }
+
+      // Setelah AI membalas, tampilkan AWAL jawaban (bukan akhir) supaya bisa langsung dibaca dari atas
+      function scrollToLastAi() {
+        setTimeout(() => {
+          const nodes = el.messagesList.querySelectorAll(".ai-msg");
+          const last = nodes[nodes.length - 1];
+          if (!last) { el.chatContainer.scrollTop = el.chatContainer.scrollHeight; return; }
+          const c = el.chatContainer;
+          const top = c.scrollTop + (last.getBoundingClientRect().top - c.getBoundingClientRect().top) - 10;
+          c.scrollTop = Math.max(0, top);
+        }, 80);
       }
 
       // Edit Prompt Sebelumnya
@@ -1659,6 +1773,20 @@ Kelompokkan atau cantumkan kandidat dari hasil tool (Turath dan/atau Shamela), t
 ### 3. Tingkat Kecocokan
 Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak ditemukan, katakan terus terang dan jangan mengarang rujukan. Tutup dengan pengingat singkat: cuplikan pencarian hanya untuk penemuan awal dan belum sah dijadikan dalil sitasi sebelum halaman aslinya dibuka dan dicek.`
             };
+          case "terjemah_harfiyah":
+            return {
+              label: "📜 Terjemah Harfiyah",
+              instruction: `Terjemahkan secara harfiyah (literal, kata per kata, mengikuti urutan lafaz Arab) seperti cara pesantren menerjemahkan kitab kuning:
+### 1. Teks Berharakat
+Tuliskan teks Arab dengan harakat lengkap.
+### 2. Terjemah Harfiyah Per Kata
+Tabel 3 kolom: **Lafaz** | **Arti Harfiyah (Indonesia)** | **Kedudukan**
+Ikuti urutan kata Arab, jangan diubah. Terjemahkan huruf dan partikel apa adanya (misalnya: inna = sesungguhnya, fa = maka, wa = dan, min = dari, fi = di dalam, bi = dengan, li = bagi/untuk, 'ala = atas, allazi = yang, ma = apa/yang). Kata kerja diberi arti lengkap dengan pelaku dan waktunya (misalnya: dzahaba = telah pergi dia). Tulis kata pelengkap dalam kurung bila perlu agar terbaca, mis. (adalah).
+### 3. Terjemah Harfiyah Tersambung
+Satu baris yang menyambung semua arti harfiyah di atas sesuai urutan Arab.
+### 4. Terjemah Maknawi (Mengalir)
+Satu paragraf Bahasa Indonesia yang enak dibaca. Tandai ⚠️ pada arti yang kamu ragukan atau yang bisa dipahami lebih dari satu cara.`
+            };
           default:
             return {
               label: "",
@@ -1769,6 +1897,7 @@ Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak di
           imageMime: pendingImageMime,
           imageDataUrl: pendingImageDataUrl
         };
+        if (userMsgObj.imageDataUrl) { userMsgObj.imageId = newImgId(); IDB.put(userMsgObj.imageId, userMsgObj.imageDataUrl); }
         chat.messages.push(userMsgObj);
 
         // Update judul percakapan otomatis dari pesan pertama
@@ -1787,6 +1916,7 @@ Jelaskan apakah teksnya cocok persis, mirip, atau tidak ditemukan. Jika tidak di
         renderActiveChat();
 
         // Susun riwayat percakapan (Multi-turn context) untuk dikirim ke Gemini API
+        let lastImgIdx = -1; chat.messages.forEach((m, i) => { if (m.role === "user" && m.imageBase64) lastImgIdx = i; });
         const contentsPayload = chat.messages.map((m, idx) => {
           const isLastUserMsg = (idx === chat.messages.length - 1) && m.role === "user";
           const parts = [];
@@ -1800,7 +1930,7 @@ ${m.text}`;
           }
           parts.push({ text: combinedText });
 
-          if (m.imageBase64 && m.imageMime) {
+          if (m.imageBase64 && m.imageMime && idx === lastImgIdx) {
             parts.push({
               inlineData: {
                 mimeType: m.imageMime,
@@ -1821,13 +1951,16 @@ Aturan Wajib:
 2. Gunakan istilah gramatika pesantren yang jelas (mubtada', khabar, fa'il, maf'ul bih, dll).
 3. Jangan mengarang rujukan kitab jika tidak yakin.
 4. Jawab pertanyaan lanjutan pengguna secara kontekstual menyambung percakapan sebelumnya.
-5. Panggil pengguna dengan sebutan "${prof().title}" (jangan memakai "Kiai", "Kyai", "Bapak", atau "Ibu"). Sapa singkat dan sopan, misalnya "Baik, ${prof().title}", dan pakai sebutan yang sama secara konsisten.`;
+5. Panggil pengguna dengan sebutan "${prof().title}" (jangan memakai "Kiai", "Kyai", "Bapak", atau "Ibu"). Sapa singkat dan sopan, misalnya "Baik, ${prof().title}", dan pakai sebutan yang sama secara konsisten.
+6. Jika pengguna mengirim teks Arab sekaligus foto, teks itu adalah hasil koreksi guru: anggap benar dan jadikan dasar analisis; foto hanya pembanding (sebut jika ada perbedaan mencolok).
+7. Kitab gundul sering punya lebih dari satu bacaan atau i'rab yang sah. Tandai bagian yang kamu ragukan atau diperselisihkan dengan ⚠️, sebut alternatifnya dan alasannya singkat; jangan berpura-pura yakin.
+8. Gunakan KONTEKS KITAB (nama kitab, fan, bab) bila ada untuk memilih bacaan. Jika konteks belum jelas dan memengaruhi bacaan, tanyakan singkat di akhir jawaban.`;
 
         const sk = getActiveSkill();
         const skillBlock = sk ? `\n\nSKILL AKTIF: "${sk.name}"\nIkuti panduan gaya penulisan berikut PERSIS (format, urutan kolom tabel, istilah, gaya i'rab) pada setiap analisis tanpa perlu diingatkan lagi. Terapkan bagian yang relevan dengan permintaan; jika bertentangan dengan format bawaan tombol, utamakan panduan skill.\n\n${sk.text}` : "";
         const payload = {
           systemInstruction: {
-            parts: [{ text: systemPrompt + skillBlock }]
+            parts: [{ text: systemPrompt + ((S.get("kitab_ctx") || "").trim() ? "\n\nKONTEKS KITAB (dari pengguna): " + S.get("kitab_ctx").trim() : "") + skillBlock }]
           },
           contents: contentsPayload,
           generationConfig: {
@@ -1841,7 +1974,7 @@ Aturan Wajib:
         mcpDecls = buildMcpDecls();
         if (mcpDecls.length) {
           payload.tools = [{ functionDeclarations: mcpDecls }];
-          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (Turath & MCP Shamela). Saat menganalisis ibarat atau ditanya rujukan, upayakan memeriksa kedua sumber (Turath dan Shamela) bila tersedia, cari teks aslinya dengan tool, utamakan kitab yang benar-benar memuat redaksi atau nama kitab yang dimaksud pengguna, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
+          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (Turath & MCP Shamela). Saat menganalisis ibarat atau ditanya rujukan, upayakan memeriksa kedua sumber (Turath dan Shamela) bila tersedia, cari teks aslinya dengan tool (buang harakat dari kueri karena teks sumber umumnya gundul; pakai potongan khas 4-8 kata). Jika teks asli ditemukan, jadikan itu dasar analisis dan sebutkan selisihnya dengan teks input/foto; jika tidak ditemukan, katakan analisis hanya berdasar teks input. Utamakan kitab yang benar-benar memuat redaksi atau nama kitab yang dimaksud pengguna, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
         }
         isProcessing = true;
         el.typingIndicator.classList.remove("hidden");
@@ -1871,6 +2004,8 @@ Aturan Wajib:
               const errMsg = data?.error?.message || `HTTP ${res.status}`;
               lastError = `Kunci #${current.slot}: ${errMsg}`;
               if (res.status === 404) throw new Error(`Model "${model}" tidak ditemukan/tidak tersedia. Ganti model di Pengaturan.\n${errMsg}`);
+              const retryable = res.status === 429 || res.status === 401 || res.status === 403 || res.status >= 500 || /quota|rate|exhaust|api key|overload|unavailable/i.test(errMsg);
+              if (!retryable) { const fe = new Error(lastError); fe.fatal = true; throw fe; }
               if (i < validKeys.length - 1) {
                 el.typingStatusText.textContent = `Kunci #${current.slot} limit/kendala, pindah ke Kunci #${validKeys[i+1].slot}...`;
                 continue;
@@ -1921,13 +2056,13 @@ Aturan Wajib:
             chats = [chat, ...chats.filter(c => c.id !== chat.id)];
             saveChats();
             renderChatHistory(el.searchChatInput.value);
-            renderActiveChat();
+            renderActiveChat("ai");
 
             success = true;
             break;
           } catch (err) {
             lastError = err.message;
-            if (/tidak ditemukan/.test(lastError)) break;
+            if (err.fatal || /tidak ditemukan/.test(lastError)) break;
           }
         }
 
@@ -1947,8 +2082,12 @@ ${lastError}`);
       // Format Markdown + Sorot Baris Arab
       function formatMarkdownWithArabic(mdText) {
         const rawHtml = toHtml(mdText);
-        const temp = document.createElement("div");
-        temp.innerHTML = rawHtml;
+        const temp = new DOMParser().parseFromString(rawHtml, "text/html").body;
+        temp.querySelectorAll("script,iframe,object,embed,style,link,meta,form,base,svg,math").forEach(n => n.remove());
+        temp.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => {
+          const nm = a.name.toLowerCase();
+          if (nm.startsWith("on") || nm === "srcdoc" || /^\s*(javascript|data):/i.test(a.value)) n.removeAttribute(a.name);
+        }));
         temp.querySelectorAll("a").forEach(a => {
           if (!/^https?:/i.test(a.getAttribute("href") || "")) a.removeAttribute("href");
           else { a.target = "_blank"; a.rel = "noopener noreferrer"; }
