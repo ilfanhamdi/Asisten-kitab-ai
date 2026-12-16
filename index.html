@@ -36,8 +36,11 @@
     html.no-tw #btnSendMain, html.no-tw #btnSaveSettings { background: #047857; color: #fff; }
     :is(#settingsModal,#skillModal,#mcpModal,#profileModal) { z-index: 70 !important; } #moreDropdown { z-index: 60 !important; }
     #quickModesBar { touch-action: pan-x; }
-    #skillPopup { max-height: 176px; overflow-y: auto; background: #fff; border: 1px solid #6ee7b7; border-radius: 12px; }
-    .skill-pick { display: block; width: 100%; text-align: left; padding: 9px 12px; }
+    #skillPopup, #mcpPopup { max-height: 220px; overflow-y: auto; background: #fff; border: 1px solid #6ee7b7; border-radius: 12px; }
+    #mcpPopup { border-color: #7dd3fc; }
+    .skill-pick, .mcp-pick { display: block; width: 100%; text-align: left; padding: 9px 12px; }
+    .mcp-head { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    .mcp-head button { padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; font-size: 11px; font-weight: 600; }
     html.no-tw #skillModal button, html.no-tw #btnSkillChip, html.no-tw #btnMcpChip, html.no-tw #profileModal button, html.no-tw #mcpModal button { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; margin: 2px; }
     html.no-tw #mcpModal input, html.no-tw #skillText { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
     * {
@@ -206,7 +209,7 @@
     .quick-mode-btn { background: transparent !important; color: var(--mute) !important; border: 1px solid var(--line) !important; font-weight: 500 !important; font-size: 13px !important; padding: 7px 14px !important; }
     .quick-mode-btn:hover { background: #fff !important; color: var(--ink) !important; }
     #btnSkillChip, #btnMcpChip { background: #fff !important; font-weight: 500 !important; }
-    #skillPopup { border-color: var(--line) !important; background: #fff; }
+    #skillPopup, #mcpPopup { border-color: var(--line) !important; background: #fff; }
     :is(#settingsModal,#skillModal,#mcpModal,#profileModal) > div { border-radius: 18px !important; border-color: var(--line) !important; }
     :is(#settingsModal,#skillModal,#mcpModal) div[class*="shrink-0"][class*="text-white"] { background: var(--panel) !important; color: var(--ink) !important; border-bottom: 1px solid var(--line); }
     :is(#settingsModal,#skillModal,#mcpModal) div[class*="shrink-0"][class*="text-white"] h3 { font-family: var(--serif); font-weight: 600; }
@@ -425,6 +428,7 @@
           <div class="flex flex-wrap gap-2"><button type="button" id="btnSkillChip" class="hidden inline-flex items-center gap-1 bg-emerald-50 border border-emerald-300 text-emerald-900 px-2.5 py-1 rounded-full text-xs font-semibold">🧩 <span id="skillChipName"></span></button>
           <button type="button" id="btnMcpChip" class="hidden inline-flex items-center gap-1 bg-sky-50 border border-sky-300 text-sky-900 px-2.5 py-1 rounded-full text-xs font-semibold"></button></div>
           <div id="skillPopup" class="hidden shadow-md"></div>
+          <div id="mcpPopup" class="hidden shadow-md"></div>
           <!-- Kotak Input Utama -->
           <div class="composer-box p-2 transition">
             <textarea id="promptInput" dir="auto" rows="2"
@@ -593,7 +597,7 @@
       <div class="bg-sky-800 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
         <div>
           <h3 class="font-bold text-base">🔌 Sambungan MCP (Kitab Rujukan)</h3>
-          <p class="text-xs text-sky-200">Hubungkan ke server MCP kitab, mis. Syamilah/Turath.</p>
+          <p class="text-xs text-sky-200">Hubungkan ke server MCP kitab, mis. Aljam3/Shamela. Pilih yang aktif lewat tombol 🔌 di atas kolom chat.</p>
         </div>
         <button type="button" id="btnCloseMcp" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
@@ -602,13 +606,18 @@
         <div class="border-t border-slate-200 pt-3 space-y-2">
           <div class="font-bold text-slate-700">Alamat API Turath (opsional)</div>
           <input type="url" id="turathBase" placeholder="Kosongkan = https://api.turath.io/ (isi alamat Worker bila kena CORS)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <div class="font-bold text-slate-700 pt-2">Alamat Proxy CORS (Cloudflare Worker, opsional)</div>
+          <input type="url" id="mcpProxy" placeholder="https://nama-worker.akun.workers.dev/" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <div class="text-slate-500">Dipakai untuk server MCP yang error CORS (mis. Aljam3). Kode Worker ada di file mcp-proxy-worker.js. Bila diisi, koneksi yang gagal karena CORS otomatis dicoba ulang lewat proxy.</div>
           <div class="font-bold text-slate-700 pt-2">Tambah Server MCP</div>
-          <input type="text" id="mcpName" placeholder="Nama, mis. Syamilah" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <button type="button" id="btnPresetAljam" class="px-3 py-1.5 bg-sky-50 border border-sky-300 text-sky-900 rounded-lg font-semibold">➕ Isi otomatis: Aljam3</button>
+          <input type="text" id="mcpName" placeholder="Nama, mis. Aljam3" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
           <input type="url" id="mcpUrl" placeholder="https://.../mcp" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
           <input type="password" id="mcpToken" placeholder="Token / API key (opsional)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <label class="flex items-center gap-2 text-slate-700"><input type="checkbox" id="mcpViaProxy" style="width:auto" /> Lewat proxy CORS (centang bila server kena CORS)</label>
           <div id="mcpStatus" class="text-slate-600"></div>
           <button type="button" id="btnAddMcp" class="px-4 py-2 bg-sky-700 text-white rounded-lg font-semibold">Tes &amp; Simpan</button>
-          <div class="text-slate-500">Hanya server MCP jenis HTTP (https) yang mengizinkan akses dari browser (CORS) yang bisa dipakai. Hasil disimpan sementara 24 jam dan dibatasi 15 permintaan per menit.</div>
+          <div class="text-slate-500">Hanya server MCP jenis HTTP (https) yang bisa dipakai; bila server memblokir browser (CORS), gunakan proxy di atas. Hasil disimpan sementara 24 jam dan dibatasi 15 permintaan per menit.</div>
         </div>
       </div>
     </div>
@@ -1038,23 +1047,46 @@
       }
 
       // ===== MCP =====
-      const mcpOn = () => S.get("kitab_mcp_on") !== "0";
-      function loadMcp() { $("turathBase").value = S.get("kitab_turath_base") || ""; mcpServers = J("kitab_mcp", []); renderMcpList(); renderMcpChip(); }
+      // Sumber aktif = yang dipilih (Turath bawaan dan/atau server MCP). Yang tidak dipilih otomatis OFF.
+      const mcpOn = () => turathOn() || mcpServers.some(x => x.enabled);
+      const mcpProxy = () => (S.get("kitab_mcp_proxy") || "").trim();
+      function mcpProxyUrl(target) { const p = mcpProxy(); return p + (p.includes("?") ? "&" : "?") + "url=" + encodeURIComponent(target); }
+      function loadMcp() {
+        $("turathBase").value = S.get("kitab_turath_base") || "";
+        $("mcpProxy").value = S.get("kitab_mcp_proxy") || "";
+        mcpServers = J("kitab_mcp", []);
+        // Migrasi dari saklar ON/OFF lama: OFF berarti semua sumber dinonaktifkan
+        if (S.get("kitab_mcp_on") === "0") { S.set("kitab_turath_on", "0"); mcpServers.forEach(x => { x.enabled = false; }); S.set("kitab_mcp_on", "1"); saveMcp(); return; }
+        renderMcpList(); renderMcpChip();
+      }
       function saveMcp() {
-        S.set("kitab_mcp", JSON.stringify(mcpServers.map(x => ({ id: x.id, name: x.name, url: x.url, token: x.token, enabled: x.enabled, tools: x.tools }))));
+        S.set("kitab_mcp", JSON.stringify(mcpServers.map(x => ({ id: x.id, name: x.name, url: x.url, token: x.token, enabled: x.enabled, proxy: !!x.proxy, tools: x.tools }))));
         renderMcpList(); renderMcpChip();
       }
       function renderMcpChip() {
         const b = $("btnMcpChip");
-        b.classList.toggle("hidden", mcpServers.length === 0 && !turathOn());
-        b.textContent = "🔌 Rujukan: " + (mcpOn() ? "ON" : "OFF");
+        b.classList.remove("hidden");
+        const act = [];
+        if (turathOn()) act.push("Turath");
+        mcpServers.forEach(x => { if (x.enabled) act.push(x.name); });
+        b.textContent = "🔌 Rujukan: " + (act.length === 0 ? "OFF" : act.length <= 2 ? act.join(" + ") : act.length + " sumber") + " ▾";
+      }
+      function renderMcpPopup() {
+        const items = [{ id: "turath", name: "📗 Turath.io (bawaan)", on: turathOn(), info: TURATH_DECLS.length + " tool" }]
+          .concat(mcpServers.map(x => ({ id: x.id, name: "🔌 " + x.name, on: !!x.enabled, info: (x.tools || []).length + " tool" + (x.proxy ? " • proxy" : "") })));
+        $("mcpPopup").innerHTML = '<div class="mcp-head"><button type="button" data-act="all">✅ Semua</button><button type="button" data-act="none">⛔ Matikan semua</button><button type="button" data-act="manage">⚙️ Kelola / tambah</button></div>'
+          + items.map(i => `<button type="button" class="mcp-pick text-xs border-b border-slate-100 hover:bg-sky-50" data-id="${escapeHtml(i.id)}">${i.on ? "☑️" : "⬜"} ${escapeHtml(i.name)} <span class="text-slate-400">(${i.info})</span></button>`).join("");
+      }
+      function setMcpSelected(id, on) {
+        if (id === "turath") S.set("kitab_turath_on", on ? "1" : "0");
+        else { const srv = mcpServers.find(x => x.id === id); if (srv) srv.enabled = on; }
       }
       function renderMcpList() {
         $("mcpList").innerHTML = turathRow() + (mcpServers.length === 0 ? '<div class="text-slate-500">Belum ada server MCP tambahan.</div>'
           : mcpServers.map(x => `<div class="border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
               <div class="min-w-0"><div class="font-semibold text-slate-700 truncate">${x.enabled ? "🟢" : "⚪"} ${escapeHtml(x.name)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(x.url)} • ${(x.tools || []).length} tool</div></div>
-              <span class="shrink-0"><button type="button" class="mc-tog px-1.5" data-id="${x.id}" title="Aktif/nonaktif">⏯️</button><button type="button" class="mc-ref px-1.5" data-id="${x.id}" title="Muat ulang tool">🔄</button><button type="button" class="mc-del px-1.5" data-id="${x.id}" title="Hapus">🗑️</button></span></div>`).join(""));
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(x.url)} • ${(x.tools || []).length} tool${x.proxy ? " • lewat proxy" : ""}</div></div>
+              <span class="shrink-0"><button type="button" class="mc-tog px-1.5" data-id="${x.id}" title="Aktif/nonaktif">⏯️</button><button type="button" class="mc-prx px-1.5" data-id="${x.id}" title="Lewat proxy CORS: ${x.proxy ? "ON" : "OFF"}">${x.proxy ? "🛡️" : "🌐"}</button><button type="button" class="mc-ref px-1.5" data-id="${x.id}" title="Muat ulang tool">🔄</button><button type="button" class="mc-del px-1.5" data-id="${x.id}" title="Hapus">🗑️</button></span></div>`).join(""));
       }
       const turathOn = () => S.get("kitab_turath_on") !== "0";
       function turathRow() {
@@ -1094,8 +1126,18 @@
         const body = { jsonrpc: "2.0", method, params };
         if (!isNotif) body.id = Date.now() + Math.floor(Math.random() * 1000);
         let r;
-        try { r = await fetch(srv.url, { method: "POST", headers: h, body: JSON.stringify(body) }); }
-        catch (e) { throw new Error("Gagal terhubung. URL salah, atau server tidak mengizinkan akses dari browser (CORS)."); }
+        const send = (viaProxy) => fetch(viaProxy ? mcpProxyUrl(srv.url) : srv.url, { method: "POST", headers: h, body: JSON.stringify(body) });
+        const useProxy = !!(srv.proxy && mcpProxy());
+        try { r = await send(useProxy); }
+        catch (e) {
+          if (!useProxy && mcpProxy()) {
+            // Kemungkinan CORS: coba ulang lewat proxy dan ingat pilihannya
+            try { r = await send(true); srv.proxy = true; }
+            catch (e2) { throw new Error("Gagal terhubung, juga lewat proxy. Periksa alamat Worker dan URL server."); }
+          } else {
+            throw new Error(useProxy ? "Gagal terhubung lewat proxy. Periksa alamat Worker, dan pastikan domain server ada di daftar izin Worker." : "Gagal terhubung. Kemungkinan server memblokir akses browser (CORS). Isi Alamat Proxy CORS (Cloudflare Worker) lalu coba lagi.");
+          }
+        }
         const sid = r.headers.get("Mcp-Session-Id"); if (sid) srv.sid = sid;
         if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 || r.status === 403 ? " (token/izin ditolak)" : ""));
         if (isNotif) return null;
@@ -1185,17 +1227,42 @@
         const open = () => { renderMcpList(); $("mcpModal").classList.remove("hidden"); };
         $("btnOpenMcp").addEventListener("click", open);
         $("btnCloseMcp").addEventListener("click", () => $("mcpModal").classList.add("hidden"));
-        $("btnMcpChip").addEventListener("click", () => { S.set("kitab_mcp_on", mcpOn() ? "0" : "1"); renderMcpChip(); });
+        $("mcpProxy").addEventListener("change", e => { S.set("kitab_mcp_proxy", e.target.value.trim()); });
+        $("btnPresetAljam").addEventListener("click", () => {
+          $("mcpName").value = "Aljam3"; $("mcpUrl").value = "https://aljam3.com/mcp"; $("mcpToken").value = "";
+          $("mcpViaProxy").checked = !!mcpProxy();
+          $("mcpStatus").textContent = mcpProxy() ? "Aljam3 terisi. Tekan Tes & Simpan." : "Aljam3 terisi. Bila kena CORS, isi Alamat Proxy CORS dulu lalu centang 'Lewat proxy'.";
+        });
+        // Pilihan sumber rujukan di atas kolom chat (multi-pilih; yang tidak dipilih otomatis OFF)
+        $("btnMcpChip").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const box = $("mcpPopup"); if (box.classList.contains("hidden")) { renderMcpPopup(); box.classList.remove("hidden"); } else box.classList.add("hidden");
+        });
+        $("mcpPopup").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const a = e.target.closest("[data-act]");
+          if (a) {
+            const act = a.getAttribute("data-act");
+            if (act === "manage") { $("mcpPopup").classList.add("hidden"); renderMcpList(); $("mcpModal").classList.remove("hidden"); return; }
+            const on = act === "all"; setMcpSelected("turath", on); mcpServers.forEach(x => { x.enabled = on; });
+          } else {
+            const b = e.target.closest(".mcp-pick"); if (!b) return;
+            const id = b.getAttribute("data-id");
+            setMcpSelected(id, id === "turath" ? !turathOn() : !(mcpServers.find(x => x.id === id) || {}).enabled);
+          }
+          saveMcp(); renderMcpPopup();
+        });
+        document.addEventListener("click", (e) => { if (!e.target.closest("#mcpPopup") && !e.target.closest("#btnMcpChip")) $("mcpPopup").classList.add("hidden"); });
         $("btnAddMcp").addEventListener("click", async () => {
           const url = $("mcpUrl").value.trim(), st = $("mcpStatus");
           if (!/^https?:\/\//i.test(url)) { st.textContent = "❌ URL harus diawali https://"; return; }
-          const srv = { id: "mcp_" + Date.now(), name: $("mcpName").value.trim() || ("MCP " + (mcpServers.length + 1)), url, token: $("mcpToken").value.trim(), enabled: true, tools: [] };
+          const srv = { id: "mcp_" + Date.now(), name: $("mcpName").value.trim() || ("MCP " + (mcpServers.length + 1)), url, token: $("mcpToken").value.trim(), enabled: true, proxy: $("mcpViaProxy").checked, tools: [] };
           st.textContent = "⏳ Menghubungkan...";
           try {
             await mcpConnect(srv);
             if (!srv.tools.length) throw new Error("Terhubung, tapi server tidak punya tool.");
             mcpServers.push(srv); saveMcp();
-            $("mcpName").value = ""; $("mcpUrl").value = ""; $("mcpToken").value = "";
+            $("mcpName").value = ""; $("mcpUrl").value = ""; $("mcpToken").value = ""; $("mcpViaProxy").checked = false;
             st.textContent = "✅ Tersambung, " + srv.tools.length + " tool: " + srv.tools.slice(0, 6).map(t => t.name).join(", ");
           } catch (err) { st.textContent = "❌ " + err.message; }
         });
@@ -1205,6 +1272,7 @@
           const id = b.getAttribute("data-id"), srv = mcpServers.find(x => x.id === id); if (!srv) return;
           if (b.classList.contains("mc-del")) { if (confirm("Hapus server MCP ini?")) { mcpServers = mcpServers.filter(x => x.id !== id); saveMcp(); } }
           else if (b.classList.contains("mc-tog")) { srv.enabled = !srv.enabled; saveMcp(); }
+          else if (b.classList.contains("mc-prx")) { srv.proxy = !srv.proxy; saveMcp(); }
           else if (b.classList.contains("mc-ref")) {
             $("mcpStatus").textContent = "⏳ Memuat ulang...";
             try { await mcpConnect(srv); saveMcp(); $("mcpStatus").textContent = "✅ " + srv.tools.length + " tool dimuat."; }
@@ -1765,7 +1833,7 @@ Identifikasi unsur gaya bahasa (Tasybih, Majaz, Kinayah, Qashr, dll) jika ada.`
           case "cari_rujukan":
             return {
               label: "🔎 Cari Rujukan",
-              instruction: `Cari kitab sumber dari ibarat ini memakai tool yang tersedia (WAJIB panggil tool pencarian, jangan menjawab dari ingatan). Jika Turath dan MCP Shamela sama-sama aktif, usahakan memanggil keduanya agar hasil Turath dan Shamela sama-sama diperiksa:
+              instruction: `Cari kitab sumber dari ibarat ini memakai tool yang tersedia (WAJIB panggil tool pencarian, jangan menjawab dari ingatan). Jika lebih dari satu sumber aktif (Turath, Aljam3, Shamela, dsb.), usahakan memanggil semuanya agar hasil tiap sumber diperiksa:
 ### 1. Teks Ibarat yang Dicari
 Tuliskan teks Arab (hasil baca foto/teks) dengan harakat.
 ### 2. Hasil Pencarian Rujukan
@@ -1818,6 +1886,7 @@ Satu paragraf Bahasa Indonesia yang enak dibaca. Tandai ⚠️ pada arti yang ka
           const lowerUrl = url.toLowerCase();
           if (lowerUrl.includes("turath.io")) score += 3;
           if (lowerUrl.includes("shamela.ws")) score += 3;
+          if (lowerUrl.includes("aljam3.com")) score += 3;
           if (wantsAjrumiyah && /(اجرومية|الاجرومية|ابن اجروم)/.test(combinedCorpus)) score += 5;
           const words = cleanQuery.split(" ").filter(w => w.length >= 2);
           const matchedWords = words.filter(w => combinedCorpus.includes(w));
@@ -1837,13 +1906,19 @@ Satu paragraf Bahasa Indonesia yang enak dibaca. Tandai ⚠️ pada arti yang ka
           .slice(0, 3)
           .map(x => x.url);
 
+        const aljamLinks = scored
+          .filter(x => x.url.toLowerCase().includes("aljam3.com"))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map(x => x.url);
+
         const others = scored
-          .filter(x => !x.url.toLowerCase().includes("turath.io") && !x.url.toLowerCase().includes("shamela.ws"))
+          .filter(x => !/turath\.io|shamela\.ws|aljam3\.com/i.test(x.url))
           .sort((a, b) => b.score - a.score)
           .slice(0, 2)
           .map(x => x.url);
 
-        return [...turathLinks, ...shamelaLinks, ...others].slice(0, 8);
+        return [...turathLinks, ...shamelaLinks, ...aljamLinks, ...others].slice(0, 8);
       }
 
       // Kirim Pesan & Panggil Gemini API
@@ -1974,7 +2049,7 @@ Aturan Wajib:
         mcpDecls = buildMcpDecls();
         if (mcpDecls.length) {
           payload.tools = [{ functionDeclarations: mcpDecls }];
-          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (Turath & MCP Shamela). Saat menganalisis ibarat atau ditanya rujukan, upayakan memeriksa kedua sumber (Turath dan Shamela) bila tersedia, cari teks aslinya dengan tool (buang harakat dari kueri karena teks sumber umumnya gundul; pakai potongan khas 4-8 kata). Jika teks asli ditemukan, jadikan itu dasar analisis dan sebutkan selisihnya dengan teks input/foto; jika tidak ditemukan, katakan analisis hanya berdasar teks input. Utamakan kitab yang benar-benar memuat redaksi atau nama kitab yang dimaksud pengguna, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
+          payload.systemInstruction.parts[0].text += "\n\nALAT MCP: Kamu punya tool pencarian kitab (sumber aktif: Turath dan/atau MCP lain, mis. Aljam3/Shamela). Saat menganalisis ibarat atau ditanya rujukan, upayakan memeriksa semua sumber aktif bila tersedia, cari teks aslinya dengan tool (buang harakat dari kueri karena teks sumber umumnya gundul; pakai potongan khas 4-8 kata). Jika teks asli ditemukan, jadikan itu dasar analisis dan sebutkan selisihnya dengan teks input/foto; jika tidak ditemukan, katakan analisis hanya berdasar teks input. Utamakan kitab yang benar-benar memuat redaksi atau nama kitab yang dimaksud pengguna, sebut nama kitab, juz/halaman dari hasil tool, dan sertakan tautan sumber yang dikembalikan tool. Jangan mengarang rujukan; jika tidak ditemukan, katakan terus terang. Untuk Turath, tautan kitab berbentuk https://app.turath.io/book/<book_id> (ambil book_id dari hasil tool); sebutkan nomor halaman terpisah di teks.";
         }
         isProcessing = true;
         el.typingIndicator.classList.remove("hidden");
