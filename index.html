@@ -608,6 +608,7 @@
           <input type="url" id="turathBase" placeholder="Kosongkan = https://api.turath.io/ (isi alamat Worker bila kena CORS)" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
           <div class="font-bold text-slate-700 pt-2">Alamat Proxy CORS (Cloudflare Worker, opsional)</div>
           <input type="url" id="mcpProxy" placeholder="https://nama-worker.akun.workers.dev/" class="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:border-sky-600" />
+          <button type="button" id="btnTestProxy" class="px-3 py-1.5 bg-sky-50 border border-sky-300 text-sky-900 rounded-lg font-semibold">🧪 Tes Proxy</button>
           <div class="text-slate-500">Dipakai untuk server MCP yang error CORS (mis. Aljam3). Kode Worker ada di file mcp-proxy-worker.js. Bila diisi, koneksi yang gagal karena CORS otomatis dicoba ulang lewat proxy.</div>
           <div class="font-bold text-slate-700 pt-2">Tambah Server MCP</div>
           <button type="button" id="btnPresetAljam" class="px-3 py-1.5 bg-sky-50 border border-sky-300 text-sky-900 rounded-lg font-semibold">➕ Isi otomatis: Aljam3</button>
@@ -1228,6 +1229,20 @@
         $("btnOpenMcp").addEventListener("click", open);
         $("btnCloseMcp").addEventListener("click", () => $("mcpModal").classList.add("hidden"));
         $("mcpProxy").addEventListener("change", e => { S.set("kitab_mcp_proxy", e.target.value.trim()); });
+        $("btnTestProxy").addEventListener("click", async () => {
+          const st = $("mcpStatus"), px = ($("mcpProxy").value || "").trim();
+          if (!/^https:\/\//i.test(px)) { st.textContent = "❌ Isi dulu Alamat Proxy CORS (harus diawali https://)."; return; }
+          S.set("kitab_mcp_proxy", px);
+          st.textContent = "⏳ Tes 1/2: apakah Worker bisa dijangkau dari perangkat ini...";
+          try { await fetch(px, { mode: "no-cors" }); }
+          catch (e) { st.textContent = "❌ Tes 1 gagal: Worker tidak terjangkau dari perangkat/jaringan ini. Cek penulisan alamat (harus persis seperti di Cloudflare), atau coba ganti jaringan/DNS (workers.dev kadang diblokir provider)."; return; }
+          st.textContent = "⏳ Tes 2/2: Worker meneruskan permintaan ke Aljam3...";
+          try {
+            const r = await fetch(mcpProxyUrl("https://aljam3.com/mcp"), { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "tes", version: "1" } } }) });
+            const t = (await r.text()).slice(0, 160);
+            st.textContent = (r.ok ? "✅ Proxy berfungsi. " : "⚠️ Proxy terjangkau tapi server membalas HTTP " + r.status + ". ") + "Balasan: " + t;
+          } catch (e) { st.textContent = "❌ Tes 2 gagal: Worker terjangkau, tapi balasannya ditolak browser (CORS) atau Worker error. Pastikan kode Worker terbaru sudah di-Deploy, lalu cek tab Logs di Cloudflare."; }
+        });
         $("btnPresetAljam").addEventListener("click", () => {
           $("mcpName").value = "Aljam3"; $("mcpUrl").value = "https://aljam3.com/mcp"; $("mcpToken").value = "";
           $("mcpViaProxy").checked = !!mcpProxy();
@@ -1254,7 +1269,7 @@
         });
         document.addEventListener("click", (e) => { if (!e.target.closest("#mcpPopup") && !e.target.closest("#btnMcpChip")) $("mcpPopup").classList.add("hidden"); });
         $("btnAddMcp").addEventListener("click", async () => {
-          const url = $("mcpUrl").value.trim(), st = $("mcpStatus");
+          const url = $("mcpUrl").value.trim().replace(/\/+$/, ""), st = $("mcpStatus");
           if (!/^https?:\/\//i.test(url)) { st.textContent = "❌ URL harus diawali https://"; return; }
           const srv = { id: "mcp_" + Date.now(), name: $("mcpName").value.trim() || ("MCP " + (mcpServers.length + 1)), url, token: $("mcpToken").value.trim(), enabled: true, proxy: $("mcpViaProxy").checked, tools: [] };
           st.textContent = "⏳ Menghubungkan...";
